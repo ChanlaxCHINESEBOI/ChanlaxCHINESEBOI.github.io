@@ -37,6 +37,18 @@
     if(map.name==null){ map.name=headers.findIndex((_,i)=>i!==map.rank && i!==map.creator && i!==map.verifier); if(map.name<0) map.name=0; }
     return map;
   }
+  // Geometry Dash IDs in the BBJ sheet are in column J. Handle Google
+  // Visualization returning either plain text, formatted numbers or notation.
+  function normalizeLevelId(raw) {
+    const value=clean(raw).replace(/,/g,'');
+    if (!value) return '';
+    if (/^\d+(?:\.\d+)?e\+?\d+$/i.test(value)) {
+      const n=Number(value);
+      return Number.isSafeInteger(n) && n > 0 ? String(n) : '';
+    }
+    const digits=value.replace(/[^0-9]/g,'');
+    return digits.length>=4 && digits.length<=15 ? digits : '';
+  }
   function normalizeRows(rows, headers) {
     rows=rows.map(row=>Array.isArray(row)?row:[]).filter(row=>row.some(c=>clean(c)));
     if(!rows.length) return [];
@@ -68,7 +80,10 @@
       if(norm(name)==='challengename' || norm(name)==='levelname')return;
       const rankMatch=get('rank').match(/\d+/); const rank=rankMatch?Number(rankMatch[0]):i+1;
       const video=extractLink(get('video'));
-      const id=get('id').replace(/[^0-9]/g,'');
+      // The BBJ list's ID header is in column J (zero-based index 9).
+      // Prefer the mapped ID header, falling back to J if the Visualization
+      // response omitted or rearranged the header labels.
+      const id=normalizeLevelId(get('id')) || normalizeLevelId(row[9]);
       const rawStatus=get('status').toLowerCase();
       const status=rawStatus.includes('legacy')?'legacy':rawStatus.includes('extend')?'extended':rawStatus.includes('main')?'main':'';
       out.push({uid:`${i}-${norm(name)}`,rank:rank>0?rank:i+1,name,creator:get('creator')||'Unknown creator',verifier:get('verifier'),video,id,description:get('description'),difficulty:get('difficulty'),status,records:get('records'),thumbnail:safeLink(get('thumbnail')),points:get('points')});
@@ -160,7 +175,10 @@
       const btn=el('button','level-row'+(level.uid===selectedId?' selected':''));btn.type='button';btn.setAttribute('aria-pressed',String(level.uid===selectedId));
       btn.append(el('span','level-position','#'+level.rank));
       const mark=el('span','level-mark');mark.append(el('span','level-mark-inner','◆'));btn.append(mark);
-      const info=el('span','level-info');info.append(el('strong','level-name',level.name),el('small','level-by','by '+level.creator));btn.append(info,el('span','level-chevron','›'));
+      const info=el('span','level-info');
+      info.append(el('strong','level-name',level.name),el('small','level-by','by '+level.creator));
+      if (level.id) info.append(el('small','level-id','Level ID: '+level.id));
+      btn.append(info,el('span','level-chevron','›'));
       btn.addEventListener('click',()=>{selectedId=level.uid;renderRanking();if(window.innerWidth<820)document.getElementById('detailPanel').scrollIntoView({behavior:'smooth',block:'start'});});list.append(btn);
     });
     renderDetail(visible.find(x=>x.uid===selectedId));
@@ -176,7 +194,10 @@
     const header=el('div','detail-header');const crumb=el('div','detail-crumb');crumb.append(el('span','','CHALLENGE DETAILS'),el('span','crumb-dot','/'),el('span','crumb-highlight','#'+level.rank));header.append(crumb);
     const actions=el('div','detail-actions');const share=el('button','small-icon-button');share.title='Copy link to this challenge';share.setAttribute('aria-label','Copy challenge link');share.textContent='↗';share.addEventListener('click',async()=>{const link=new URL(location.href);link.searchParams.set('challenge',level.name);try{await navigator.clipboard.writeText(link.href);toast('Challenge link copied.');}catch{toast('Challenge: '+level.name);}});actions.append(share);header.append(actions);root.append(header);
     const marquee=el('div','detail-titlebox');const pill=el('span','rank-pill',`#${level.rank} · ${kind(level).toUpperCase()} LIST`);marquee.append(pill,el('h3','detail-title',level.name));
-    const by=el('div','title-by');by.append(document.createTextNode('Created by '),el('strong','',level.creator));marquee.append(by);root.append(marquee);
+    const by=el('div','title-by');
+    by.append(document.createTextNode('Created by '),el('strong','',level.creator));
+    if (level.id) by.append(el('span','title-level-id',' · Level ID: '+level.id));
+    marquee.append(by);root.append(marquee);
     const cover=el('div','video-showcase');const id=ytId(level.video);const imgUrl=level.thumbnail || (id?`https://i.ytimg.com/vi/${id}/hqdefault.jpg`:'');
     if(imgUrl){const img=el('img','cover-image');img.src=imgUrl;img.alt='Challenge video thumbnail';img.loading='lazy';img.onerror=()=>{img.remove();cover.classList.add('abstract-cover');};cover.append(img);}else cover.classList.add('abstract-cover');
     const texture=el('div','video-texture');texture.append(el('div','cover-decoration'),el('div','cover-cross','✧'));cover.append(texture);
