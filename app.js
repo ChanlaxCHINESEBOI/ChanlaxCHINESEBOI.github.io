@@ -20,7 +20,7 @@
     verifier:['verifier','verifiedby','verificationby','firstvictor','verified','verifiername'],
     video:['video','videolink','youtube','youtubeurl','verificationvideo','verificationlink','showcase','showcaselink','proof','link','url'],
     id:['id','levelid','gdlevelid','gameid','geometrydashid'],
-    description:['description','notes','note','details','comment','comments','extra'],
+    description:['description','notes','note','details','comment','comments','extra','otherinfo'],
     difficulty:['difficulty','tier','rating'],
     status:['status','section','list','listsection','category','type'],
     records:['records','record','victors','victor','completions','completion','beatenby'],
@@ -40,9 +40,22 @@
   function normalizeRows(rows, headers) {
     rows=rows.map(row=>Array.isArray(row)?row:[]).filter(row=>row.some(c=>clean(c)));
     if(!rows.length) return [];
-    const colScore=pickHeaders(headers);
-    if(pickHeaders(rows[0]) > colScore && pickHeaders(rows[0])>=1) headers=rows.shift();
-    if(!pickHeaders(headers) && rows.length && pickHeaders(rows[0])>=1) headers=rows.shift();
+    // Some shared sheets have a title row and blank spacing before their actual
+    // column headings (the BBJ sheet has headings in row 3). Look for them.
+    let bestIndex = -1;
+    let bestScore = pickHeaders(headers);
+    for (let i = 0; i < Math.min(rows.length, 15); i++) {
+      const score = pickHeaders(rows[i]);
+      const containsName = rows[i].some(cell => headerField(cell) === 'name');
+      if (containsName && score >= 2 && score > bestScore) {
+        bestScore = score;
+        bestIndex = i;
+      }
+    }
+    if (bestIndex >= 0) {
+      headers = rows[bestIndex];
+      rows = rows.slice(bestIndex + 1);
+    }
     let map=inferMap(headers);
     // An unlabeled sheet with rank in the first column and name in the second.
     if(pickHeaders(headers)===0 && rows.length && /^#?\d+$/.test(clean(rows[0][0])) && rows[0].length>=2){map.rank=0;map.name=1;map.creator=2;map.verifier=3;map.video=4;map.id=5;}

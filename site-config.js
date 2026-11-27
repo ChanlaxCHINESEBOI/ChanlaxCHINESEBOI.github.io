@@ -6,7 +6,7 @@ window.CHALLENGE_SITE_CONFIG = {
   brandSubtitle: 'CHALLENGE LIST',
   tagline: 'A Geometry Dash community-ranked challenge list, by Ch4nlax.',
   description: 'The toughest short Geometry Dash challenges, ranked by the community. Levels are limited to 30 seconds.',
-  sheetId: '15370WG7zVBZFkweZmiTJG-AFRXr4xZ6XX56ciEG7aws',
+  sheetId: '1g1KC63H2bMxiPZMmR4Jq5Ncs-hlS9sVP8CT39w0vz6A',
   sheetGid: '0',
   mainListEndsAt: 75,
   extendedListEndsAt: 150,
