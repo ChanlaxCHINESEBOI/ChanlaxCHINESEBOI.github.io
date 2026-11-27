@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="BBJ's community Geometry Dash challenge rankings, powered by Google Sheets.">
+  <title>BBJ Challenge List · Geometry Dash</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    // Apply the saved theme before the page is painted to avoid a flash.
+    try { document.documentElement.dataset.theme = localStorage.getItem('bbj-theme') === 'dark' ? 'dark' : 'light'; }
+    catch (_) { document.documentElement.dataset.theme = 'light'; }
+  </script>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="site-config.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="edge-band edge-band-left" aria-hidden="true"></div>
+  <div class="edge-band edge-band-right" aria-hidden="true"></div>
+  <div class="site-shell">
+    <header class="topbar">
+      <a class="brand" href="#rankings" aria-label="BBJ Challenge List home">
+        <span class="brand-icon"><span class="diamond"></span></span>
+        <span class="brand-type"><strong>BBJ</strong> CHALLENGE <small>LIST</small></span>
+      </a>
+      <nav class="top-nav" aria-label="Website pages">
+        <button class="nav-link active" data-page="rankings">Rankings</button>
+        <button class="nav-link" data-page="stats">Statistics</button>
+        <button class="nav-link" data-page="guidelines">BBJ Rules</button>
+      </nav>
+      <div class="header-actions">
+        <span class="sync-status" id="headerSync" title="Google Sheets data status"><span class="status-dot loading"></span> Connecting</span>
+        <button class="icon-button refresh-button" id="refreshBtn" title="Refresh rankings" aria-label="Refresh rankings">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7 7 0 0 1 18 7l2 5M4 12l2 5a7 7 0 0 0 12.5-2"/></svg>
+        </button>
+        <button class="theme-button" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false"><span class="theme-icon" id="themeIcon" aria-hidden="true">☾</span><span id="themeLabel">Dark mode</span></button>
+        <a id="sheetButton" class="button button-outline edit-desktop" target="_blank" rel="noopener noreferrer">Edit list <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span> GEOMETRY DASH COMMUNITY RANKING</div>
+          <h1 id="heroTitle">BBJ Challenge <span>List</span></h1>
+          <p id="heroDescription">A community-ranked collection of the toughest short Geometry Dash challenges.</p>
+          <div class="hero-buttons">
+            <button class="button button-primary" id="exploreBtn">Browse challenges <span aria-hidden="true">→</span></button>
+            <span class="hero-extra">Updated directly from our Google Sheet</span>
+          </div>
+        </div>
+        <div class="hero-side" aria-hidden="true">
+          <div class="hero-pixels"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="hero-note">COMMUNITY CREATED<br><strong>MADE FOR GD PLAYERS</strong></div>
+        </div>
+      </section>
+
+      <section class="stats-strip" aria-label="Current list overview">
+        <div class="mini-stat"><span class="mini-icon">#</span><span><strong id="totalStat">—</strong><small>Ranked challenges</small></span></div>
+        <div class="mini-stat"><span class="mini-icon">◎</span><span><strong id="creatorStat">—</strong><small>Level creators</small></span></div>
+        <div class="mini-stat"><span class="mini-icon">▶</span><span><strong id="videoStat">—</strong><small>Video links</small></span></div>
+        <div class="strip-right"><span class="green-dot"></span><span id="stripLabel">Community maintained</span></div>
+      </section>
+
+      <div class="content-wrap">
+        <section class="page active" id="page-rankings">
+          <div class="section-intro"><div><div class="section-kicker">THE LIST</div><h2>Challenge rankings</h2><p>Select a level to see its creator, verifier, video and other information.</p></div><div class="section-count"><span id="rangeStat">—</span><small>LEVELS SHOWN</small></div></div>
+          <div id="dataWarning" class="data-warning" hidden></div>
+          <div class="list-toolbar"><div class="segmented" role="group" aria-label="Ranking category"><button class="segment active" data-filter="main">Main list <span id="mainCount">0</span></button><button class="segment" data-filter="extended">Extended <span id="extendedCount">0</span></button><button class="segment" data-filter="legacy">Legacy <span id="legacyCount">0</span></button><button class="segment" data-filter="all">All <span id="allCount">0</span></button></div><div class="toolbar-label">HARDEST FIRST <span class="sort-glyph">↓</span></div></div>
+          <div class="ranking-layout" id="rankingLayout">
+            <aside class="ranking-sidebar" aria-label="Challenge list"><div class="search-wrap"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 5 5"/></svg><input type="search" id="searchInput" placeholder="Search a level or creator" aria-label="Search challenges" autocomplete="off"></div><div class="sidebar-heading"><span>RANK / CHALLENGE</span><span id="shownCount">0 FOUND</span></div><div class="level-list" id="levelList" aria-live="polite"></div><div class="sidebar-bottom" id="sidebarBottom">Select any challenge to see details <span>◆</span></div></aside>
+            <section class="detail-panel" id="detailPanel" aria-label="Selected challenge details"></section>
+          </div>
+        </section>
+
+        <section class="page" id="page-stats"><div class="section-intro"><div><div class="section-kicker">THE NUMBERS</div><h2>Statistics</h2><p>A quick overview of the challenges currently on the list.</p></div></div><div id="statsContent"></div></section>
+
+        <section class="page" id="page-guidelines">
+          <div class="section-intro"><div><div class="section-kicker">BEFORE SUBMITTING</div><h2>BBJ list rules</h2><p>The requirements for levels included in our Geometry Dash challenge list.</p></div></div>
+          <div class="rules-highlight"><span class="rules-highlight-icon">!</span><span>Important: levels are <strong>30 seconds maximum</strong>, and <strong>video proof is required for Top 3</strong> placements.</span></div>
+          <div class="guidelines-layout">
+            <div class="guideline-card"><span class="guideline-index">01</span><div><h3>30 second maximum</h3><p>Challenges must be no longer than 30 seconds.</p></div></div>
+            <div class="guideline-card"><span class="guideline-index">02</span><div><h3>No slow-trigger abuse</h3><p>Do not manipulate slow triggers or similar mechanics to bypass the length limit.</p></div></div>
+            <div class="guideline-card"><span class="guideline-index">03</span><div><h3>Originality is required</h3><p>Challenges must be original to a very high degree.</p></div></div>
+            <div class="guideline-card"><span class="guideline-index">04</span><div><h3>Decent quality</h3><p>Gameplay and decoration should show obvious effort.</p></div></div>
+            <div class="guideline-card"><span class="guideline-index">05</span><div><h3>Uploaded to GD servers</h3><p>Levels must be uploaded to the Geometry Dash servers, preferably not unlisted.</p></div></div>
+            <div class="guideline-card"><span class="guideline-index">06</span><div><h3>No list spam</h3><p>Do not spam levels simply to flood or damage the list.</p></div></div>
+            <div class="guideline-card"><span class="guideline-index">07</span><div><h3>Legitimate verification</h3><p>Uploads must be legitimate, without cheats. Max 240 TPS and no external LDM.</p></div></div>
+            <div class="guideline-card"><span class="guideline-index">08</span><div><h3>Top 3 video proof</h3><p>Clear video proof is required for any challenge placed in the Top 3.</p></div></div>
+            <div class="guideline-card guideline-card-wide"><span class="guideline-index">09</span><div><h3>Updates and changes</h3><p>Do not update a level solely to increase its difficulty. Bug fixes and decoration changes are allowed.</p></div></div>
+          </div>
+          <div class="rules-cta"><div><h3>Questions about a rule or ranking?</h3><p>Discuss it with the list owners before changing a placement.</p></div><a class="button button-primary" id="rulesLink" hidden target="_blank" rel="noopener noreferrer">Community rules ↗</a></div>
+        </section>
+      </div>
+    </main>
+    <footer><div class="footer-brand"><strong id="footerName">BBJ CHALLENGE LIST</strong> <span>· A Geometry Dash community list.</span></div><div class="footer-links"><a href="#rankings" data-footer-page="rankings">Rankings</a><a href="#guidelines" data-footer-page="guidelines">BBJ Rules</a><a id="footerSheet" target="_blank" rel="noopener noreferrer">Spreadsheet ↗</a></div><p>Independent community site. Not affiliated with RobTop Games or Pointercrate.</p></footer>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
