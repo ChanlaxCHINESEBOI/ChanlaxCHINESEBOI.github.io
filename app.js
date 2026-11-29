@@ -5,6 +5,7 @@
   const SHEET_URL = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(C.sheetId)}/edit#gid=${encodeURIComponent(C.sheetGid)}`;
   let levels = [], currentFilter = 'main', selectedId = null, activePage = 'home', isDemo = false, lastLoad = null, loadTimer = null;
   let selectedMember = 'Ch4nlax', memberSort = 'verified', memberQuery = '', memberLevelSort = 'rank';
+  let rouletteSpinCount = 0, rouletteCurrent = null, rouletteBusy = false, rouletteTimer = null;
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => Array.from(document.querySelectorAll(s));
   const text = (node, v) => { node.textContent = String(v ?? ''); return node; };
@@ -189,7 +190,7 @@
     text($('#videoStat'),fmt(levels.filter(x=>!!x.video).length));
     text($('#stripLabel'),isDemo?'Design preview — sample levels':lastLoad?'Live sheet · refreshed '+lastLoad.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'Community maintained');
     ['main','extended','legacy','all'].forEach(k=>text($('#'+k+'Count'),levels.filter(x=>k==='all'||kind(x)===k).length));
-    renderRanking();renderHome();renderStats();
+    renderRanking();renderHome();renderStats();renderRoulette();
   }
   function filtered(){const q=norm($('#searchInput').value);return levels.filter(x=>(currentFilter==='all'||kind(x)===currentFilter)&&(!q||[x.name,x.creator,x.verifier,displayMemberName(x.creator),displayMemberName(x.verifier),x.id,x.difficulty].some(v=>norm(v).includes(q))));}
   function renderRanking(){
@@ -377,7 +378,100 @@ function renderStats() {
   viewer.append(detail);root.append(viewer);
 }
 
-  function navigate(page){if(!['home','rankings','stats','guidelines','contact'].includes(page))page='home';activePage=page;$$('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));$$('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));history.replaceState(null,'','#'+page);if(window.scrollY>200)$('#page-'+page).scrollIntoView({behavior:'smooth',block:'start'});}
+  function rouletteLevels(pool){
+    return levels.filter(level => {
+      if(!level.id) return false;
+      if(pool === 'all') return true;
+      return kind(level) === pool;
+    });
+  }
+  function roulettePoolTitle(pool){
+    return ({main:'MAIN LIST',extended:'EXTENDED',legacy:'LEGACY',all:'ALL CHALLENGES'})[pool] || 'MAIN LIST';
+  }
+  function rouletteRankText(level){
+    if(!level) return '—';
+    return kind(level)==='legacy' ? `#${level.rank} · LEGACY` : `#${level.rank} · ${kind(level).toUpperCase()}`;
+  }
+  function renderRoulette(){
+    const select=$('#roulettePool');
+    if(!select) return;
+    const pool=select.value || 'main';
+    const poolLevels=rouletteLevels(pool);
+    text($('#roulettePoolLabel'), roulettePoolTitle(pool));
+    text($('#rouletteAvailableCount'), fmt(poolLevels.length));
+    text($('#rouletteLastType'), poolLevels.length ? 'ID ONLY' : 'NO IDS');
+    text($('#rouletteRankType'), rouletteCurrent && (pool==='all' || kind(rouletteCurrent)===pool) ? rouletteRankText(rouletteCurrent) : '—');
+    text($('#rouletteSpinCount'), rouletteSpinCount ? `SPIN ${String(rouletteSpinCount).padStart(2,'0')}` : 'READY');
+    const display=$('#rouletteIdDisplay');
+    const sub=$('#rouletteRankDisplay');
+    const fill=$('#rouletteRevealFill');
+    const copyBtn=$('#rouletteCopyBtn');
+    copyBtn.disabled = !(rouletteCurrent && rouletteCurrent.id && !rouletteBusy && (pool==='all' || kind(rouletteCurrent)===pool));
+    if(rouletteBusy){
+      display.textContent='••••••••';
+      sub.innerHTML='Scanning the list for a random <strong>ID</strong>…';
+      fill.style.width='100%';
+      return;
+    }
+    const validCurrent = rouletteCurrent && rouletteCurrent.id && (pool==='all' || kind(rouletteCurrent)===pool);
+    if(validCurrent){
+      text(display, rouletteCurrent.id);
+      sub.innerHTML=`Rolled from <strong>${roulettePoolTitle(pool)}</strong> · Rank ${rankLabel(rouletteCurrent)}`;
+      fill.style.width='100%';
+    } else {
+      text(display, '—');
+      sub.innerHTML = poolLevels.length ? 'Press <strong>Spin roulette</strong> to begin.' : 'No challenges with level IDs are available in this pool.';
+      fill.style.width='0%';
+    }
+  }
+  function spinRoulette(){
+    const select=$('#roulettePool');
+    if(!select || rouletteBusy) return;
+    const pool=select.value || 'main';
+    const poolLevels=rouletteLevels(pool);
+    if(!poolLevels.length){
+      rouletteCurrent=null;
+      renderRoulette();
+      toast('No level IDs were found in that roulette pool.');
+      return;
+    }
+    const spinBtn=$('#rouletteSpinBtn');
+    rouletteBusy=true;
+    spinBtn.disabled=true;
+    spinBtn.textContent='Spinning…';
+    const start=Date.now();
+    clearInterval(rouletteTimer);
+    const display=$('#rouletteIdDisplay');
+    const sub=$('#rouletteRankDisplay');
+    const fill=$('#rouletteRevealFill');
+    fill.style.width='14%';
+    renderRoulette();
+    rouletteTimer=setInterval(()=>{
+      const temp=poolLevels[Math.floor(Math.random()*poolLevels.length)];
+      text(display,temp.id||'—');
+      sub.innerHTML='Locking in a random <strong>ID</strong>…';
+      const progress=Math.min(96,14+((Date.now()-start)/12));
+      fill.style.width=progress+'%';
+      if(Date.now()-start > 1350){
+        clearInterval(rouletteTimer);
+        const final=poolLevels[Math.floor(Math.random()*poolLevels.length)];
+        rouletteCurrent=final;
+        rouletteSpinCount+=1;
+        rouletteBusy=false;
+        spinBtn.disabled=false;
+        spinBtn.textContent='Spin roulette ✦';
+        const card=$('#rouletteResultCard');
+        card.classList.remove('roulette-flash');
+        void card.offsetWidth;
+        card.classList.add('roulette-flash');
+        renderRoulette();
+        toast('Roulette landed on level ID '+final.id);
+      }
+    },90);
+  }
+
+
+  function navigate(page){if(!['home','rankings','stats','roulette','guidelines','contact'].includes(page))page='home';activePage=page;$$('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));$$('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));history.replaceState(null,'','#'+page);if(window.scrollY>200)$('#page-'+page).scrollIntoView({behavior:'smooth',block:'start'});}
   // Choice is saved on the device. Light is the default for the Pointercrate-style layout.
   function initTheme(){
     const button=$('#themeToggle'), label=$('#themeLabel'), icon=$('#themeIcon');
@@ -412,8 +506,15 @@ function renderStats() {
       try { await navigator.clipboard.writeText(handle); toast('Discord username copied: '+handle); }
       catch(_) { const t=document.createElement('textarea');t.value=handle;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Discord username copied: '+handle);}catch(e){toast('Discord: '+handle);}t.remove(); }
     });
+    $('#roulettePool').addEventListener('change',()=>renderRoulette());
+    $('#rouletteSpinBtn').addEventListener('click',spinRoulette);
+    $('#rouletteCopyBtn').addEventListener('click',async()=>{
+      if(!(rouletteCurrent && rouletteCurrent.id)) return;
+      try { await navigator.clipboard.writeText(rouletteCurrent.id); toast('Level ID copied: '+rouletteCurrent.id); }
+      catch(_) { toast('Level ID: '+rouletteCurrent.id); }
+    });
     $('#exploreBtn').addEventListener('click',()=>{navigate('rankings');$('#page-rankings').scrollIntoView({behavior:'smooth',block:'start'});});
-    const initial=(location.hash||'').replace('#','');if(['home','rankings','stats','guidelines','contact'].includes(initial))navigate(initial);
+    const initial=(location.hash||'').replace('#','');if(['home','rankings','stats','roulette','guidelines','contact'].includes(initial))navigate(initial);
     refresh({quiet:true}).then(()=>{
       const wanted=new URLSearchParams(location.search).get('challenge');
       if(wanted){const found=levels.find(x=>norm(x.name)===norm(wanted));if(found){currentFilter='all';$$('.segment').forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'));selectedId=found.uid;renderRanking();}}

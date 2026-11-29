@@ -48,6 +48,7 @@
         <button class="nav-link active" data-page="home">Home</button>
         <button class="nav-link" data-page="rankings">Rankings</button>
         <button class="nav-link" data-page="stats">Stats Viewer</button>
+        <button class="nav-link" data-page="roulette">Roulette</button>
         <button class="nav-link" data-page="guidelines">BBJ Rules</button>
         <button class="nav-link" data-page="contact">Contact</button>
       </nav>
@@ -120,6 +121,59 @@
 
         <section class="page" id="page-stats"><div class="section-intro"><div><div class="section-kicker">THE NUMBERS</div><h2>Stats Viewer</h2><p>Every credited creator and verifier in the live BBJ spreadsheet, including Legacy levels.</p></div></div><div id="statsContent"></div></section>
 
+
+
+        <section class="page" id="page-roulette">
+          <div class="section-intro">
+            <div>
+              <div class="section-kicker">LUCK OF THE LIST</div>
+              <h2>Challenge Roulette</h2>
+              <p>Spin for a random BBJ challenge. This mode only shows the <strong>level ID</strong> — never the level name.</p>
+            </div>
+          </div>
+          <div class="roulette-shell">
+            <div class="roulette-hero-card">
+              <div class="roulette-orb"></div>
+              <div class="roulette-label">POINTERCRATE-STYLE RANDOMIZER</div>
+              <h3>Roll a challenge ID</h3>
+              <p>Choose a pool, hit spin, and get a random challenge from the BBJ list with a dramatic reveal.</p>
+              <div class="roulette-controls">
+                <label class="roulette-select-wrap">
+                  <span>Pool</span>
+                  <select id="roulettePool">
+                    <option value="main">Main List (#1–50)</option>
+                    <option value="extended">Extended (#51–75)</option>
+                    <option value="legacy">Legacy (#76+)</option>
+                    <option value="all">All Challenges</option>
+                  </select>
+                </label>
+                <button class="button button-primary roulette-spin" id="rouletteSpinBtn" type="button">Spin roulette ✦</button>
+                <button class="button button-outline roulette-copy" id="rouletteCopyBtn" type="button" disabled>Copy ID</button>
+              </div>
+            </div>
+
+            <div class="roulette-result-card" id="rouletteResultCard">
+              <div class="roulette-result-top">
+                <span class="roulette-chip" id="roulettePoolLabel">MAIN LIST</span>
+                <span class="roulette-chip roulette-chip-muted" id="rouletteSpinCount">READY</span>
+              </div>
+              <div class="roulette-id-wrap">
+                <div class="roulette-id-label">ROLLED LEVEL ID</div>
+                <div class="roulette-id" id="rouletteIdDisplay">—</div>
+                <div class="roulette-id-sub" id="rouletteRankDisplay">Press <strong>Spin roulette</strong> to begin.</div>
+              </div>
+              <div class="roulette-reveal-bar">
+                <div class="roulette-reveal-fill" id="rouletteRevealFill"></div>
+              </div>
+              <div class="roulette-foot">
+                <div class="roulette-foot-stat"><strong id="rouletteAvailableCount">0</strong><small>available in pool</small></div>
+                <div class="roulette-foot-stat"><strong id="rouletteLastType">ID ONLY</strong><small>name hidden</small></div>
+                <div class="roulette-foot-stat"><strong id="rouletteRankType">—</strong><small>rank / archive</small></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section class="page" id="page-guidelines">
           <div class="section-intro"><div><div class="section-kicker">BEFORE SUBMITTING</div><h2>BBJ list rules</h2><p>The requirements for levels included in our Geometry Dash challenge list.</p></div></div>
           <div class="rules-highlight"><span class="rules-highlight-icon">!</span><span>Important: levels are <strong>30 seconds maximum</strong>, and <strong>video proof is required for Top 3</strong> placements.</span></div>
@@ -151,7 +205,7 @@
         </section>
       </div>
     </main>
-    <footer><div class="footer-brand"><strong id="footerName">BOBBYBOJANGLES CHALLENGE LIST</strong> <span id="footerDetails">· Owner: Ch4nlax · Discord: xgj7</span></div><div class="footer-links"><a href="#home" data-footer-page="home">Home</a><a href="#rankings" data-footer-page="rankings">Rankings</a><a href="#guidelines" data-footer-page="guidelines">BBJ Rules</a><a href="#contact" data-footer-page="contact">Contact</a><a id="footerSheet" target="_blank" rel="noopener noreferrer">Spreadsheet ↗</a></div><p>Independent community site. Not affiliated with RobTop Games or Pointercrate.</p></footer>
+    <footer><div class="footer-brand"><strong id="footerName">BOBBYBOJANGLES CHALLENGE LIST</strong> <span id="footerDetails">· Owner: Ch4nlax · Discord: xgj7</span></div><div class="footer-links"><a href="#home" data-footer-page="home">Home</a><a href="#rankings" data-footer-page="rankings">Rankings</a><a href="#guidelines" data-footer-page="guidelines">BBJ Rules</a><a href="#roulette" data-footer-page="roulette">Roulette</a><a href="#contact" data-footer-page="contact">Contact</a><a id="footerSheet" target="_blank" rel="noopener noreferrer">Spreadsheet ↗</a></div><p>Independent community site. Not affiliated with RobTop Games or Pointercrate.</p></footer>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
