@@ -8,8 +8,8 @@ window.CHALLENGE_SITE_CONFIG = {
   description: 'The toughest short Geometry Dash challenges, ranked by the community. Levels are limited to 30 seconds.',
   sheetId: '1g1KC63H2bMxiPZMmR4Jq5Ncs-hlS9sVP8CT39w0vz6A',
   sheetGid: '0',
-  mainListEndsAt: 75,
-  extendedListEndsAt: 150,
+  mainListEndsAt: 50,
+  extendedListEndsAt: 75,
   ownerName: 'Ch4nlax',
   discordUsername: 'xgj7',
   // Preferred display names; members are discovered from Creator/Verifier columns.
@@ -19,7 +19,7 @@ window.CHALLENGE_SITE_CONFIG = {
   // Edit these when a person uses a different credited name.
   memberAliases: {
     Krystianlolol: ['Krystian'],
-    // The spreadsheet credits 'Kris'; show these as K159. Edit if they are different people.
+    // Confirmed: Kris in the spreadsheet is K159.
     K159: ['Kris'],
     MrRasclat: ['Rasclat'],
     Ch4nlax: ['Chanlax']
