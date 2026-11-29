@@ -40,13 +40,14 @@
   <div class="edge-band edge-band-right" aria-hidden="true"></div>
   <div class="site-shell">
     <header class="topbar">
-      <a class="brand" href="#rankings" aria-label="BobbyBoJangles Challenge List home">
+      <a class="brand" href="#home" aria-label="BobbyBoJangles Challenge List home">
         <img class="brand-image" src="site-logo.png" alt="BobbyBoJangles logo" width="36" height="36">
         <span class="brand-type"><strong id="brandName">BobbyBoJangles</strong><small id="brandSubtitle">CHALLENGE LIST</small></span>
       </a>
       <nav class="top-nav" aria-label="Website pages">
-        <button class="nav-link active" data-page="rankings">Rankings</button>
-        <button class="nav-link" data-page="stats">Statistics</button>
+        <button class="nav-link active" data-page="home">Home</button>
+        <button class="nav-link" data-page="rankings">Rankings</button>
+        <button class="nav-link" data-page="stats">Stats Viewer</button>
         <button class="nav-link" data-page="guidelines">BBJ Rules</button>
         <button class="nav-link" data-page="contact">Contact</button>
       </nav>
@@ -61,6 +62,7 @@
     </header>
 
     <main>
+      <section class="page active home-page" id="page-home">
       <section class="hero">
         <div class="hero-copy">
           <div class="eyebrow"><span class="eyebrow-line"></span> GEOMETRY DASH COMMUNITY RANKING</div>
@@ -84,8 +86,29 @@
         <div class="strip-right"><span class="green-dot"></span><span id="stripLabel">Community maintained</span></div>
       </section>
 
+  <div class="home-content">
+    <div class="home-intro">
+      <div class="home-intro-copy">
+        <span class="section-kicker">ABOUT THE CHALLENGE LIST</span>
+        <h2>Short levels. Big challenges.</h2>
+        <p>Welcome to the BobbyBoJangles Challenge List — a community-made ranking of Geometry Dash challenges, all capped at <strong>30 seconds</strong>. Browse the hardest entries, explore member statistics, and read the BBJ rules.</p>
+      </div>
+      <div class="home-owner">
+        <img src="owner-avatar.jpg" width="75" height="75" alt="Owner profile picture for Ch4nlax" loading="lazy">
+        <div><span>LIST OWNER</span><strong id="homeOwner">Ch4nlax</strong><small>Discord: <span id="homeDiscord">xgj7</span></small></div>
+        <button class="home-owner-link" type="button" data-page-link="contact">Contact →</button>
+      </div>
+    </div>
+    <div class="home-feature-head"><div><span class="section-kicker">THE RANKINGS</span><h2>Top of the list</h2><p>Live highlights from your Google Spreadsheet</p></div><button type="button" class="text-link" data-page-link="rankings">Full rankings →</button></div>
+    <div class="home-top-levels" id="homeTopLevels"><div class="home-loading">Loading the latest challenges from Google Sheets…</div></div>
+    <div class="home-rule-bar"><span class="rule-bar-icon">i</span><div><strong>Before submitting</strong><span>Levels must be 30 seconds or shorter. Top 3 entries require video proof.</span></div><button class="button button-blue-outline" type="button" data-page-link="guidelines">Read BBJ rules →</button></div>
+    <div class="home-feature-head team-heading"><div><span class="section-kicker">THE PEOPLE</span><h2>Meet the team</h2><p>Community members of BobbyBoJangles Challenge List</p></div><button type="button" class="text-link" data-page-link="stats">Explore member stats →</button></div>
+    <div class="team-grid" id="homeMembers"></div>
+  </div>
+</section>
+
       <div class="content-wrap">
-        <section class="page active" id="page-rankings">
+        <section class="page" id="page-rankings">
           <div class="section-intro"><div><div class="section-kicker">THE LIST</div><h2>Challenge rankings</h2><p>Select a level to see its creator, verifier, video and other information.</p></div><div class="section-count"><span id="rangeStat">—</span><small>LEVELS SHOWN</small></div></div>
           <div id="dataWarning" class="data-warning" hidden></div>
           <div class="list-toolbar"><div class="segmented" role="group" aria-label="Ranking category"><button class="segment active" data-filter="main">Main list <span id="mainCount">0</span></button><button class="segment" data-filter="extended">Extended <span id="extendedCount">0</span></button><button class="segment" data-filter="legacy">Legacy <span id="legacyCount">0</span></button><button class="segment" data-filter="all">All <span id="allCount">0</span></button></div><div class="toolbar-label">HARDEST FIRST <span class="sort-glyph">↓</span></div></div>
@@ -95,7 +118,7 @@
           </div>
         </section>
 
-        <section class="page" id="page-stats"><div class="section-intro"><div><div class="section-kicker">THE NUMBERS</div><h2>Statistics</h2><p>A quick overview of the challenges currently on the list.</p></div></div><div id="statsContent"></div></section>
+        <section class="page" id="page-stats"><div class="section-intro"><div><div class="section-kicker">THE NUMBERS</div><h2>Stats Viewer</h2><p>Member rankings, verifications, and created levels from the live BBJ spreadsheet.</p></div></div><div id="statsContent"></div></section>
 
         <section class="page" id="page-guidelines">
           <div class="section-intro"><div><div class="section-kicker">BEFORE SUBMITTING</div><h2>BBJ list rules</h2><p>The requirements for levels included in our Geometry Dash challenge list.</p></div></div>
@@ -116,7 +139,7 @@
         <section class="page" id="page-contact">
           <div class="section-intro"><div><div class="section-kicker">GET IN TOUCH</div><h2>Contact the list owner</h2><p>Questions about placements, rules or the challenge rankings?</p></div></div>
           <div class="contact-panel">
-            <img class="contact-avatar" src="site-logo.png" width="100" height="100" alt="BobbyBoJangles list logo">
+            <img class="contact-avatar" src="owner-avatar.jpg" width="100" height="100" alt="Owner profile picture for Ch4nlax">
             <div class="contact-body">
               <span class="section-kicker">OWNER</span>
               <h3 id="contactOwner">Ch4nlax</h3>
@@ -128,7 +151,7 @@
         </section>
       </div>
     </main>
-    <footer><div class="footer-brand"><strong id="footerName">BOBBYBOJANGLES CHALLENGE LIST</strong> <span id="footerDetails">· Owner: Ch4nlax · Discord: xgj7</span></div><div class="footer-links"><a href="#rankings" data-footer-page="rankings">Rankings</a><a href="#guidelines" data-footer-page="guidelines">BBJ Rules</a><a href="#contact" data-footer-page="contact">Contact</a><a id="footerSheet" target="_blank" rel="noopener noreferrer">Spreadsheet ↗</a></div><p>Independent community site. Not affiliated with RobTop Games or Pointercrate.</p></footer>
+    <footer><div class="footer-brand"><strong id="footerName">BOBBYBOJANGLES CHALLENGE LIST</strong> <span id="footerDetails">· Owner: Ch4nlax · Discord: xgj7</span></div><div class="footer-links"><a href="#home" data-footer-page="home">Home</a><a href="#rankings" data-footer-page="rankings">Rankings</a><a href="#stats" data-footer-page="stats">Stats Viewer</a><a href="#guidelines" data-footer-page="guidelines">BBJ Rules</a><a href="#contact" data-footer-page="contact">Contact</a><a id="footerSheet" target="_blank" rel="noopener noreferrer">Spreadsheet ↗</a></div><p>Independent community site. Not affiliated with RobTop Games or Pointercrate.</p></footer>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>

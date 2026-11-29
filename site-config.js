@@ -12,6 +12,14 @@ window.CHALLENGE_SITE_CONFIG = {
   extendedListEndsAt: 150,
   ownerName: 'Ch4nlax',
   discordUsername: 'xgj7',
+  // Names displayed on the Team page and Stats Viewer. Edit this list anytime.
+  members: ['Krystianlolol', 'K159', 'MrRasclat', 'Ch4nlax', 'Damwolk', 'Kuba'],
+  // Optional alternate names used for credits in your Sheet. Add aliases only when confirmed.
+  memberAliases: {
+    Krystianlolol: ['Krystian'],
+    MrRasclat: ['Rasclat'],
+    Ch4nlax: ['Chanlax']
+  },
   discordUrl: '',
   rulesUrl: '',
   // Turn off sample levels when you are ready to launch.

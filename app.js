@@ -3,7 +3,8 @@
 (() => {
   const C = Object.assign({siteName:'BobbyBoJangles Challenge List',shortName:'BOBBYBOJANGLES CHALLENGE LIST',brandName:'BobbyBoJangles',brandSubtitle:'CHALLENGE LIST',ownerName:'Ch4nlax',discordUsername:'xgj7',description:'A Geometry Dash community ranking.',sheetId:'',sheetGid:'0',mainListEndsAt:75,extendedListEndsAt:150,enableDemoIfSheetUnavailable:false,automaticRefreshMinutes:5}, window.CHALLENGE_SITE_CONFIG || {});
   const SHEET_URL = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(C.sheetId)}/edit#gid=${encodeURIComponent(C.sheetGid)}`;
-  let levels = [], currentFilter = 'main', selectedId = null, activePage = 'rankings', isDemo = false, lastLoad = null, loadTimer = null;
+  let levels = [], currentFilter = 'main', selectedId = null, activePage = 'home', isDemo = false, lastLoad = null, loadTimer = null;
+  let selectedMember = 'Ch4nlax', memberSort = 'verified', memberQuery = '', memberLevelSort = 'rank';
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => Array.from(document.querySelectorAll(s));
   const text = (node, v) => { node.textContent = String(v ?? ''); return node; };
@@ -153,7 +154,8 @@
     text($('#brandSubtitle'),C.brandSubtitle || 'CHALLENGE LIST');
     text($('#footerDetails'),`· Owner: ${C.ownerName} · Discord: ${C.discordUsername}`);
     text($('#heroOwner'),C.ownerName);text($('#contactOwner'),C.ownerName);text($('#discordName'),C.discordUsername);
-    const h=$('#heroTitle');h.replaceChildren(document.createTextNode(C.siteName.replace(/\s*List\.?$/i,'')+' '),el('span','','List')); 
+    text($('#homeOwner'),C.ownerName);text($('#homeDiscord'),C.discordUsername);
+    const h=$('#heroTitle');h.replaceChildren(document.createTextNode(C.brandName || 'BobbyBoJangles'),document.createTextNode(' '),el('span','','Challenge List')); 
     ['sheetButton','footerSheet'].forEach(id=>{$('#'+id).href=SHEET_URL;});
     if(C.rulesUrl && safeLink(C.rulesUrl)){$('#rulesLink').href=C.rulesUrl;$('#rulesLink').hidden=false;}
   }
@@ -163,7 +165,7 @@
     text($('#videoStat'),fmt(levels.filter(x=>!!x.video).length));
     text($('#stripLabel'),isDemo?'Design preview — sample levels':lastLoad?'Live sheet · refreshed '+lastLoad.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'Community maintained');
     ['main','extended','legacy','all'].forEach(k=>text($('#'+k+'Count'),levels.filter(x=>k==='all'||kind(x)===k).length));
-    renderRanking();renderStats();
+    renderRanking();renderHome();renderStats();
   }
   function filtered(){const q=norm($('#searchInput').value);return levels.filter(x=>(currentFilter==='all'||kind(x)===currentFilter)&&(!q||[x.name,x.creator,x.verifier,x.id,x.difficulty].some(v=>norm(v).includes(q))));}
   function renderRanking(){
@@ -210,19 +212,104 @@
     const bottom=el('div','detail-bottom');if(level.description){const sec=el('div','detail-description');sec.append(el('h4','','ABOUT THIS CHALLENGE'),el('p','',level.description));bottom.append(sec);}if(level.records){const sec=el('div','detail-description');sec.append(el('h4','','RECORDS / COMPLETIONS'),el('p','',level.records));bottom.append(sec);}if(level.points){const sec=el('div','detail-description');sec.append(el('h4','','LIST POINTS'),el('p','',level.points));bottom.append(sec);}
     if(!bottom.childNodes.length){bottom.append(el('span','','Level details are maintained in the community spreadsheet.'),el('span','tiny-stars','✦ ✦ ✦'));}root.append(bottom);
   }
-  function renderStats(){const root=$('#statsContent');root.replaceChildren();
-    const main=levels.filter(x=>kind(x)==='main').length,ext=levels.filter(x=>kind(x)==='extended').length,legacy=levels.filter(x=>kind(x)==='legacy').length;
-    const cards=el('div','stats-cards');[['Total levels',levels.length,'◈'],['Main list',main,'◆'],['Extended list',ext,'⌁'],['Legacy list',legacy,'✳']].forEach(([a,b,c])=>{const card=el('div','large-stat-card');card.append(el('span','large-stat-icon',c),el('strong','',fmt(b)),el('small','',a));cards.append(card);});root.append(cards);
-    const grid=el('div','stats-grid');const creators=el('div','stat-panel');creators.append(el('h3','','Most featured creators'),el('p','','Challenges on the current list'));
-    const counts=new Map();levels.forEach(l=>{if(l.creator && l.creator!=='Unknown creator')counts.set(l.creator,(counts.get(l.creator)||0)+1);});
-    const ranked=[...counts].sort((a,b)=>b[1]-a[1]).slice(0,8);
-    if(ranked.length){ranked.forEach(([name,count],i)=>{const row=el('div','creator-row');row.append(el('span','creator-rank',String(i+1).padStart(2,'0')),el('span','creator-name',name),el('strong','',count));creators.append(row);});}else creators.append(el('div','subdued','No creator credits available yet.'));
-    const overview=el('div','stat-panel');overview.append(el('h3','','List breakdown'),el('p','','By section'));
-    [['Main list',main,'main'],['Extended list',ext,'extended'],['Legacy list',legacy,'legacy']].forEach(([name,n,klass])=>{const label=el('div','bar-heading');label.append(el('span','',name),el('strong','',fmt(n)));overview.append(label);const outer=el('div','progress-track');const inner=el('div','progress-fill '+klass);inner.style.width=(levels.length?n/levels.length*100:0)+'%';outer.append(inner);overview.append(outer);});
-    const note=el('div','stats-note','Stats are generated from the rankings. Player points and detailed completion tracking can be added as a future upgrade.');overview.append(note);
-    grid.append(creators,overview);root.append(grid);
+
+const configuredMembers = () => Array.isArray(C.members) && C.members.length ? C.members.map(clean).filter(Boolean) : [C.ownerName];
+function creditNames(member) {
+  const aliases=(C.memberAliases && C.memberAliases[member]) || [];
+  return new Set([member,...(Array.isArray(aliases)?aliases:[])].map(norm));
+}
+function memberData(member) {
+  const aliases=creditNames(member);
+  const created=levels.filter(l=>aliases.has(norm(l.creator)));
+  const verified=levels.filter(l=>aliases.has(norm(l.verifier)));
+  return {name:member,created,verified,hardestVerified:verified.length?verified[0]:null,hardestCreated:created.length?created[0]:null};
+}
+function memberList() { return configuredMembers().map(memberData); }
+function memberInitials(name) { return name.split(/\s+/).map(s=>s[0]).join('').slice(0,2).toUpperCase(); }
+function memberAvatar(person,klass='member-avatar') {
+  if(norm(person)===norm(C.ownerName)){
+    const img=el('img',klass);img.src='owner-avatar.jpg';img.alt='Owner profile picture';img.loading='lazy';return img;
   }
-  function navigate(page){if(!['rankings','stats','guidelines','contact'].includes(page))page='rankings';activePage=page;$$('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));$$('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));history.replaceState(null,'','#'+page);if(window.scrollY>200)$('#page-'+page).scrollIntoView({behavior:'smooth',block:'start'});}
+  return el('span',klass+' avatar-placeholder',memberInitials(person));
+}
+function renderHome() {
+  const root=$('#homeTopLevels');root.replaceChildren();
+  const top=levels.slice().sort((a,b)=>a.rank-b.rank).slice(0,3);
+  if(!top.length){ root.append(el('div','home-loading',lastLoad?'No ranked levels found yet.':'Waiting for the public spreadsheet.')); }
+  else top.forEach(level=>{
+    const button=el('button','home-level-row');button.type='button';
+    button.append(el('span','home-level-rank','#'+level.rank));
+    const info=el('span','home-level-info');info.append(el('strong','',level.name),el('small','',`by ${level.creator}`));
+    button.append(info,el('span','home-level-verifier','Verified by '+(level.verifier||'—')),el('span','home-level-chevron','↗'));
+    button.addEventListener('click',()=>openLevel(level));root.append(button);
+  });
+  const team=$('#homeMembers');team.replaceChildren();
+  configuredMembers().forEach(name=>{
+    const btn=el('button','team-person');btn.type='button';
+    btn.append(memberAvatar(name,'team-avatar'));
+    const info=el('span','team-person-info');info.append(el('strong','',name),el('small','',norm(name)===norm(C.ownerName)?'List owner':'List member'));
+    btn.append(info,el('span','team-arrow','↗'));
+    btn.addEventListener('click',()=>{selectedMember=name;navigate('stats');renderStats();});team.append(btn);
+  });
+}
+function openLevel(level) {
+  currentFilter='all';
+  $$('.segment').forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'));
+  $('#searchInput').value='';
+  selectedId=level.uid;navigate('rankings');renderRanking();
+  if(window.innerWidth<780)$('#detailPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function renderStats() {
+  const root=$('#statsContent');root.replaceChildren();
+  const people=memberList();
+  const totalVerified=people.reduce((a,p)=>a+p.verified.length,0);
+  const totalCreated=people.reduce((a,p)=>a+p.created.length,0);
+  const cards=el('div','stats-cards');
+  [['List levels',levels.length,'#'],['Listed members',people.length,'◇'],['Verifier credits',totalVerified,'✓'],['Creator credits',totalCreated,'◈']].forEach(([name,num,symbol])=>{
+    const card=el('div','large-stat-card');card.append(el('span','large-stat-icon',symbol),el('strong','',fmt(num)),el('small','',name));cards.append(card);
+  });root.append(cards);
+  const note=el('div','stats-data-note');note.append(el('strong','', 'How these stats work'),el('span','',' Counts below are based on creator and verifier credits in the public spreadsheet. They are not player completion records or Pointercrate points. Names can be matched with aliases in site-config.js.'));root.append(note);
+  const viewer=el('div','member-stats-viewer');const sidebar=el('aside','member-stats-sidebar');
+  const search=el('div','member-search-wrap');const searchInput=el('input','member-search');searchInput.type='search';searchInput.placeholder='Search members…';searchInput.setAttribute('aria-label','Search members');searchInput.value=memberQuery;
+  searchInput.addEventListener('input',e=>{memberQuery=e.target.value;renderStats();const input=$('#memberStatsSearch');if(input){input.focus();input.setSelectionRange(memberQuery.length,memberQuery.length);}});
+  searchInput.id='memberStatsSearch';search.append(searchInput);sidebar.append(search);
+  const controls=el('div','member-view-controls');const sorter=el('select','member-sort');sorter.setAttribute('aria-label','Sort members');
+  [['verified','Most verifications'],['created','Most creations'],['name','Name A–Z']].forEach(([v,title])=>{const opt=el('option','',title);opt.value=v;opt.selected=v===memberSort;sorter.append(opt);});
+  sorter.addEventListener('change',()=>{memberSort=sorter.value;renderStats();});controls.append(sorter);sidebar.append(controls);
+  const sorted=people.filter(p=>norm(p.name).includes(norm(memberQuery)));
+  if(memberSort==='verified')sorted.sort((a,b)=>b.verified.length-a.verified.length||b.created.length-a.created.length||a.name.localeCompare(b.name));
+  if(memberSort==='created')sorted.sort((a,b)=>b.created.length-a.created.length||b.verified.length-a.verified.length||a.name.localeCompare(b.name));
+  if(memberSort==='name')sorted.sort((a,b)=>a.name.localeCompare(b.name));
+  const list=el('div','member-view-list');
+  if(!sorted.length) list.append(el('div','member-none','No members match this search.'));
+  sorted.forEach((p,i)=>{const row=el('button','member-view-row'+(p.name===selectedMember?' selected':''));row.type='button';row.setAttribute('aria-pressed',String(p.name===selectedMember));row.append(el('span','member-view-rank',String(i+1).padStart(2,'0')),memberAvatar(p.name,'member-mini-avatar'));
+    const info=el('span','member-view-info');info.append(el('strong','',p.name),el('small','',p.verified.length+' verified · '+p.created.length+' created'));row.append(info,el('span','member-view-chevron','›'));
+    row.addEventListener('click',()=>{selectedMember=p.name;renderStats();});list.append(row);});
+  sidebar.append(list);viewer.append(sidebar);
+  const detail=el('section','member-view-detail');
+  const p=people.find(p=>p.name===selectedMember)||people[0];
+  if(!p){detail.append(el('p','member-none','No team members added yet.'));viewer.append(detail);root.append(viewer);return;}
+  const header=el('div','member-profile-heading');header.append(memberAvatar(p.name,'member-profile-avatar'));
+  const title=el('div','member-profile-heading-copy');title.append(el('span','section-kicker',norm(p.name)===norm(C.ownerName)?'LIST OWNER':'BBJ TEAM MEMBER'),el('h3','',p.name),el('p','','Stats from the latest published challenge list'));
+  header.append(title);detail.append(header);
+  const metric=el('div','member-metric-grid');[['Verifications',p.verified.length],['Created levels',p.created.length],['Best verification',p.hardestVerified?'#'+p.hardestVerified.rank:'—'],['Best creation',p.hardestCreated?'#'+p.hardestCreated.rank:'—']].forEach(([name,val])=>{
+    const stat=el('div','member-metric');stat.append(el('strong','',String(val)),el('small','',name));metric.append(stat);
+  });detail.append(metric);
+  const tabs=el('div','member-detail-toolbar');tabs.append(el('h4','','Credited challenges'));
+  const sort=el('select','member-level-sort');sort.setAttribute('aria-label','Sort credited levels');
+  [['rank','Rank (hardest first)'],['name','Alphabetical']].forEach(([v,label])=>{const o=el('option','',label);o.value=v;o.selected=memberLevelSort===v;sort.append(o);});
+  sort.addEventListener('change',()=>{memberLevelSort=sort.value;renderStats();});tabs.append(sort);detail.append(tabs);
+  const section=el('div','member-credited-list');
+  [['Verified',p.verified],['Created',p.created]].forEach(([heading,source])=>{
+    section.append(el('h5','member-credit-heading',heading+' ('+source.length+')'));
+    const ls=source.slice().sort(memberLevelSort==='rank'?(a,b)=>a.rank-b.rank:(a,b)=>a.name.localeCompare(b.name));
+    if(!ls.length) section.append(el('div','member-none','No '+heading.toLowerCase()+' levels credited under this name in the current sheet.'));
+    ls.forEach(level=>{const row=el('button','member-credit-row');row.type='button';row.append(el('span','credit-rank','#'+level.rank),el('span','credit-name',level.name),el('span','credit-id',level.id?'ID '+level.id:''),el('span','credit-arrow','↗'));row.addEventListener('click',()=>openLevel(level));section.append(row);});
+  });detail.append(section);
+  viewer.append(detail);root.append(viewer);
+}
+
+  function navigate(page){if(!['home','rankings','stats','guidelines','contact'].includes(page))page='home';activePage=page;$$('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));$$('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));history.replaceState(null,'','#'+page);if(window.scrollY>200)$('#page-'+page).scrollIntoView({behavior:'smooth',block:'start'});}
   // Choice is saved on the device. Light is the default for the Pointercrate-style layout.
   function initTheme(){
     const button=$('#themeToggle'), label=$('#themeLabel'), icon=$('#themeIcon');
@@ -245,9 +332,10 @@
   }
   function init(){applyConfig();
     initTheme();
-    $('.brand').addEventListener('click',()=>navigate('rankings'));
+    $('.brand').addEventListener('click',()=>navigate('home'));
     $$('[data-page]').forEach(x=>x.addEventListener('click',()=>navigate(x.dataset.page)));
     $$('[data-footer-page]').forEach(x=>x.addEventListener('click',()=>navigate(x.dataset.footerPage)));
+    $$('[data-page-link]').forEach(x=>x.addEventListener('click',()=>navigate(x.dataset.pageLink)));
     $$('.segment').forEach(x=>x.addEventListener('click',()=>{currentFilter=x.dataset.filter;$$('.segment').forEach(b=>b.classList.toggle('active',b===x));renderRanking();}));
     $('#searchInput').addEventListener('input',renderRanking);
     $('#refreshBtn').addEventListener('click',()=>refresh());
@@ -257,7 +345,7 @@
       catch(_) { const t=document.createElement('textarea');t.value=handle;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Discord username copied: '+handle);}catch(e){toast('Discord: '+handle);}t.remove(); }
     });
     $('#exploreBtn').addEventListener('click',()=>{navigate('rankings');$('#page-rankings').scrollIntoView({behavior:'smooth',block:'start'});});
-    const initial=(location.hash||'').replace('#','');if(['rankings','stats','guidelines','contact'].includes(initial))navigate(initial);
+    const initial=(location.hash||'').replace('#','');if(['home','rankings','stats','guidelines','contact'].includes(initial))navigate(initial);
     refresh({quiet:true}).then(()=>{
       const wanted=new URLSearchParams(location.search).get('challenge');
       if(wanted){const found=levels.find(x=>norm(x.name)===norm(wanted));if(found){currentFilter='all';$$('.segment').forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'));selectedId=found.uid;renderRanking();}}
