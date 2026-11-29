@@ -412,3 +412,62 @@ footer>p { width:100%;margin:0;font-size:10px;color:var(--faint); }
 @keyframes rouletteFlash { 0% { box-shadow:0 0 0 0 rgba(7,135,201,.0); transform:scale(1); } 35% { box-shadow:0 0 0 7px rgba(7,135,201,.12); transform:scale(1.01); } 100% { box-shadow:0 0 0 0 rgba(7,135,201,0); transform:scale(1); } }
 @media (max-width:980px) { .roulette-shell { grid-template-columns:1fr; } .roulette-result-card, .roulette-hero-card { min-height:auto; } }
 @media (max-width:560px) { .roulette-hero-card, .roulette-result-card { padding:18px; } .roulette-foot { grid-template-columns:1fr; } .roulette-id { font-size:44px; } }
+
+
+/* Roulette visibility + discoverability fix — prominent home CTA, responsive nav,
+   and direct-link CSS fallback in case the browser serves old app.js. */
+.nav-link-roulette { color:var(--accent)!important; }
+.nav-link-roulette:hover { text-shadow:0 0 12px rgba(7,135,201,.25); }
+.home-roulette-feature {
+  position:relative;display:flex;align-items:center;gap:21px;flex-wrap:wrap;
+  margin:22px 0 26px;padding:26px 29px;color:white;
+  border:1px solid rgba(74,183,246,.55);
+  background:radial-gradient(circle at 85% 12%,rgba(63,179,248,.2),transparent 38%),
+             linear-gradient(115deg,#071c30,#092f50 55%,#074d78);
+  overflow:hidden;
+}
+.home-roulette-feature::after {
+  content:'◆';position:absolute;right:23%;top:-87px;font-size:195px;
+  font-family:'Space Grotesk',sans-serif;color:rgba(122,206,255,.05);
+  transform:rotate(22deg);pointer-events:none;
+}
+.home-roulette-emblem {
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  flex:0 0 78px;height:78px;border-radius:18px;
+  background:linear-gradient(155deg,#0b8fd2,#07638f);
+  box-shadow:0 12px 29px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.22);
+}
+.home-roulette-emblem span { font:800 44px 'Space Grotesk',sans-serif;color:white;line-height:1; }
+.home-roulette-emblem small { font:800 9px 'DM Sans',sans-serif;letter-spacing:.2em;color:#c3eaff; }
+.home-roulette-copy { flex:1 1 285px;position:relative;z-index:1; }
+.home-roulette-kicker {font-size:10px;letter-spacing:.14em;color:#87d5ff;font-weight:800;}
+.home-roulette-copy h2 {margin:3px 0 6px;font:800 25px 'Space Grotesk',sans-serif;color:white;}
+.home-roulette-copy h2 span {color:#50bffc;}
+.home-roulette-copy p {margin:0;font-size:12px;line-height:1.65;color:#c6ddef;max-width:515px;}
+.home-roulette-copy strong {color:white;}
+.home-roulette-link {
+  position:relative;z-index:1;display:flex;align-items:center;gap:12px;
+  padding:14px 17px;background:#058dce;border:1px solid #64c7ff;
+  color:white;font-size:11px;font-weight:900;letter-spacing:.09em;
+  white-space:nowrap;transition:background .2s,transform .2s;
+}
+.home-roulette-link:hover {background:#0873af;transform:translateY(-2px);}
+.rankings-roulette-link {color:var(--accent-text);font-weight:800;text-decoration:underline;text-underline-offset:3px;}
+/* The hash itself makes the Roulette page visible if the script is still cached. */
+html:has(#page-roulette:target) #page-home.page.active {display:none;}
+html:has(#page-roulette:target) #page-roulette {display:block;}
+@media(max-width:900px) {
+ .top-nav {max-width:100%;overflow-x:auto;scrollbar-width:thin;}
+ .topbar {flex-wrap:wrap;gap:8px 12px;padding-top:9px;}
+ .top-nav {order:3;width:100%;height:45px;justify-content:space-between;margin-left:0;}
+ .header-actions {margin-left:auto;}
+}
+@media(max-width:560px) {
+ .home-roulette-feature {padding:22px 19px;gap:12px;}
+ .home-roulette-emblem {flex-basis:54px;height:54px;border-radius:12px;}
+ .home-roulette-emblem span {font-size:31px;}
+ .home-roulette-copy h2 {font-size:22px;}
+ .home-roulette-link {width:100%;justify-content:center;}
+ .top-nav {justify-content:space-between;overflow-x:auto;}
+ .nav-link {flex:0 0 auto;}
+}

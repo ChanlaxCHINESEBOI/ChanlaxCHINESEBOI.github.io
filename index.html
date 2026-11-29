@@ -31,9 +31,9 @@
     try { document.documentElement.dataset.theme = localStorage.getItem('bbj-theme') === 'dark' ? 'dark' : 'light'; }
     catch (_) { document.documentElement.dataset.theme = 'light'; }
   </script>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=roulette-fix-20261129">
   <script defer src="site-config.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="app.js?v=roulette-fix-20261129"></script>
 </head>
 <body>
   <div class="edge-band edge-band-left" aria-hidden="true"></div>
@@ -48,7 +48,7 @@
         <button class="nav-link active" data-page="home">Home</button>
         <button class="nav-link" data-page="rankings">Rankings</button>
         <button class="nav-link" data-page="stats">Stats Viewer</button>
-        <button class="nav-link" data-page="roulette">Roulette</button>
+        <a class="nav-link nav-link-roulette" href="#roulette" data-page="roulette">✦ Roulette</a>
         <button class="nav-link" data-page="guidelines">BBJ Rules</button>
         <button class="nav-link" data-page="contact">Contact</button>
       </nav>
@@ -102,6 +102,15 @@
     </div>
     <div class="home-feature-head"><div><span class="section-kicker">THE RANKINGS</span><h2>Top of the list</h2><p>Live highlights from your Google Spreadsheet</p></div><button type="button" class="text-link" data-page-link="rankings">Full rankings →</button></div>
     <div class="home-top-levels" id="homeTopLevels"><div class="home-loading">Loading the latest challenges from Google Sheets…</div></div>
+    <div class="home-roulette-feature" aria-label="Challenge Roulette feature">
+      <div class="home-roulette-emblem" aria-hidden="true"><span>?</span><small>GD</small></div>
+      <div class="home-roulette-copy">
+        <span class="home-roulette-kicker">NEW FEATURE · RANDOM CHALLENGE</span>
+        <h2>Challenge Roulette <span aria-hidden="true">✦</span></h2>
+        <p>Feeling lucky? Get a random challenge from the list. <strong>Only the Geometry Dash level ID appears — never the name.</strong></p>
+      </div>
+      <a class="home-roulette-link" href="#roulette" data-page-link="roulette">PLAY ROULETTE <span aria-hidden="true">↗</span></a>
+    </div>
     <div class="home-rule-bar"><span class="rule-bar-icon">i</span><div><strong>Before submitting</strong><span>Levels must be 30 seconds or shorter. Top 3 entries require video proof.</span></div><button class="button button-blue-outline" type="button" data-page-link="guidelines">Read BBJ rules →</button></div>
     <div class="home-feature-head team-heading"><div><span class="section-kicker">MEMBERS</span><h2>Our members</h2><p>Creators and verifiers credited on the list.</p></div><button type="button" class="text-link" data-page-link="stats">Explore member stats →</button></div>
     <div class="team-grid" id="homeMembers"></div>
@@ -134,7 +143,7 @@
           <div class="roulette-shell">
             <div class="roulette-hero-card">
               <div class="roulette-orb"></div>
-              <div class="roulette-label">POINTERCRATE-STYLE RANDOMIZER</div>
+              <div class="roulette-label">BBJ CHALLENGE RANDOMIZER</div>
               <h3>Roll a challenge ID</h3>
               <p>Choose a pool, hit spin, and get a random challenge from the BBJ list with a dramatic reveal.</p>
               <div class="roulette-controls">

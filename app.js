@@ -498,6 +498,12 @@ function renderStats() {
     $$('[data-page]').forEach(x=>x.addEventListener('click',()=>navigate(x.dataset.page)));
     $$('[data-footer-page]').forEach(x=>x.addEventListener('click',()=>navigate(x.dataset.footerPage)));
     $$('[data-page-link]').forEach(x=>x.addEventListener('click',()=>navigate(x.dataset.pageLink)));
+    // Keep the URL, navigation, and visible page in sync, including direct links
+    // such as https://bbjlist.space/#roulette and browser Back/Forward.
+    window.addEventListener('hashchange',()=>{
+      const page=(location.hash||'').slice(1);
+      if(['home','rankings','stats','roulette','guidelines','contact'].includes(page))navigate(page);
+    });
     $$('.segment').forEach(x=>x.addEventListener('click',()=>{currentFilter=x.dataset.filter;$$('.segment').forEach(b=>b.classList.toggle('active',b===x));renderRanking();}));
     $('#searchInput').addEventListener('input',renderRanking);
     $('#refreshBtn').addEventListener('click',()=>refresh());
