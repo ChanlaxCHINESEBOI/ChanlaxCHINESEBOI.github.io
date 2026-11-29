@@ -471,3 +471,88 @@ html:has(#page-roulette:target) #page-roulette {display:block;}
  .top-nav {justify-content:space-between;overflow-x:auto;}
  .nav-link {flex:0 0 auto;}
 }
+
+
+/* v7: unified polished navigation (fixes the Roulette <a> alignment).
+   Every tab uses the same layout, height, color, hover and active treatment. */
+.topbar {
+  min-height:unset; padding:13px 30px 0; gap:5px 16px; flex-wrap:wrap;
+}
+.brand { min-width:0; }
+.header-actions { margin-left:auto; }
+.top-nav {
+  order:3; flex:0 0 100%; width:100%; height:auto; min-height:64px;
+  align-self:auto; margin:0; padding:11px 0 12px; gap:9px;
+  display:flex; align-items:center; justify-content:center; flex-wrap:nowrap;
+  overflow-x:auto; overflow-y:hidden; scrollbar-width:thin;
+  scrollbar-color:var(--border-strong) transparent;
+}
+.top-nav > .nav-link,
+.top-nav > .nav-link-roulette {
+  box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center;
+  gap:8px; flex:0 0 auto; position:relative; min-width:0; height:41px;
+  margin:0; padding:0 15px; line-height:1; vertical-align:middle;
+  font:800 12px/1 'DM Sans',Arial,sans-serif; text-decoration:none;
+  color:var(--ink)!important; white-space:nowrap; background:var(--panel-alt);
+  border:1px solid var(--border); border-radius:9px;
+  text-shadow:none; box-shadow:0 1px 2px rgba(3,28,50,.04);
+  transition:color .16s ease,background .16s ease,border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+.top-nav > .nav-link::before {
+  display:inline-grid; place-items:center; width:16px; flex:0 0 16px;
+  color:var(--accent-text); font-size:15px; font-family:Arial,sans-serif; font-weight:800;
+}
+.top-nav > [data-page="home"]::before { content:'⌂'; font-size:21px; padding-bottom:3px; }
+.top-nav > [data-page="rankings"]::before { content:'≡'; font-size:23px; padding-bottom:2px; }
+.top-nav > [data-page="stats"]::before { content:'◈'; font-size:17px; }
+.top-nav > [data-page="roulette"]::before { content:'✦'; font-size:17px; }
+.top-nav > [data-page="guidelines"]::before { content:'▣'; font-size:16px; }
+.top-nav > [data-page="contact"]::before { content:'✉'; font-size:17px; }
+.top-nav > .nav-link:hover {
+  color:var(--accent-text)!important; background:var(--accent-light);
+  border-color:var(--accent); box-shadow:0 0 0 2px rgba(8,127,189,.08),0 5px 14px rgba(8,127,189,.12);
+  transform:translateY(-1px);
+}
+.top-nav > .nav-link.active {
+  color:var(--accent-text)!important; background:var(--accent-light);
+  border-color:var(--accent); box-shadow:inset 0 -3px 0 var(--accent),0 4px 13px rgba(8,127,189,.09);
+}
+.top-nav > .nav-link:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+@media (max-width:1060px) {
+  .topbar { padding:12px 23px 0; gap:5px 12px; }
+  .top-nav { gap:7px; }
+  .top-nav > .nav-link { padding:0 11px; font-size:11px; }
+}
+@media (max-width:780px) {
+  .topbar { padding:10px 15px 0; min-height:unset; gap:5px 10px; }
+  .top-nav { order:3; width:100%; height:auto; min-height:59px; justify-content:flex-start; padding:9px 0 11px; margin:0; gap:6px; }
+  .top-nav > .nav-link { height:39px; padding:0 11px; font-size:11px; }
+  .header-actions { margin-left:auto; }
+}
+@media (max-width:520px) {
+  .top-nav { gap:5px; min-height:53px; padding:7px 0 9px; }
+  .top-nav > .nav-link { height:36px; padding:0 10px; font-size:10px; gap:5px; }
+  .top-nav > .nav-link::before { width:13px; flex-basis:13px; font-size:13px; }
+  .top-nav > [data-page="home"]::before { font-size:18px; }
+  .top-nav > [data-page="rankings"]::before { font-size:19px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .top-nav > .nav-link { transition:none; transform:none!important; }
+}
+
+/* On small screens, show all six sections as an even 3 × 2 grid.
+   No hidden Roulette tab, no clipping or horizontal scrolling. */
+@media (max-width:560px) {
+  .top-nav {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:7px; height:auto; min-height:0; overflow:visible;
+    padding:9px 0 12px; justify-content:stretch; align-items:stretch;
+  }
+  .top-nav > .nav-link {
+    display:inline-flex; width:100%; min-width:0; min-height:39px; height:39px;
+    padding:0 5px; gap:5px; font-size:10px;
+  }
+  .top-nav > .nav-link::before { width:14px; flex:0 0 14px; }
+  .top-nav > [data-page="home"]::before { font-size:18px; }
+  .top-nav > [data-page="rankings"]::before { font-size:20px; }
+}
