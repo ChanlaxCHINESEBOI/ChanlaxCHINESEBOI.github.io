@@ -12,11 +12,15 @@ window.CHALLENGE_SITE_CONFIG = {
   extendedListEndsAt: 150,
   ownerName: 'Ch4nlax',
   discordUsername: 'xgj7',
-  // Names displayed on the Team page and Stats Viewer. Edit this list anytime.
+  // Preferred display names; members are discovered from Creator/Verifier columns.
+  // Newly credited names, such as Jacob, appear automatically.
   members: ['Krystianlolol', 'K159', 'MrRasclat', 'Ch4nlax', 'Damwolk', 'Kuba'],
-  // Optional alternate names used for credits in your Sheet. Add aliases only when confirmed.
+  // Alias assignments: the names typed into the spreadsheet map to these member profiles.
+  // Edit these when a person uses a different credited name.
   memberAliases: {
     Krystianlolol: ['Krystian'],
+    // The spreadsheet credits 'Kris'; show these as K159. Edit if they are different people.
+    K159: ['Kris'],
     MrRasclat: ['Rasclat'],
     Ch4nlax: ['Chanlax']
   },

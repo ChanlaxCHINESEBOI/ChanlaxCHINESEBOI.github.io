@@ -368,3 +368,11 @@ footer>p { width:100%;margin:0;font-size:10px;color:var(--faint); }
 @media (max-width:1060px) { .home-content { padding:42px 30px 70px; } .home-page .hero { padding:40px 30px; } .top-nav { gap:13px; } }
 @media (max-width:780px) { .home-content { padding:32px 20px 57px; }.home-intro { grid-template-columns:1fr;gap:25px; }.home-owner { max-width:400px; }.home-feature-head { align-items:start; }.home-level-verifier { display:none; }.home-rule-bar { flex-wrap:wrap; }.team-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }.member-stats-viewer { grid-template-columns:1fr; }.member-stats-sidebar { border:0;border-bottom:1px solid var(--border); }.member-view-list { display:grid;grid-template-columns:repeat(2,minmax(0,1fr)); }.member-view-row { border-right:1px solid var(--border); }.member-view-detail { padding:22px; } }
 @media (max-width:520px) { .home-page .hero { padding:35px 20px; }.home-page .hero h1 { font-size:29px; }.home-level-row { gap:11px;padding:15px 12px; }.home-level-rank { width:39px;font-size:19px; }.home-feature-head { flex-wrap:wrap;gap:6px; }.team-grid { grid-template-columns:1fr 1fr;gap:8px; }.team-person { padding:10px;gap:7px; }.team-avatar { width:30px;height:30px; }.home-rule-bar { padding:16px; }.home-rule-bar .button { width:100%; }.member-view-list { grid-template-columns:1fr; }.member-view-detail { padding:18px 13px; }.member-metric { padding:13px; }.member-profile-heading-copy h3 { font-size:22px; }.stats-data-note { flex-direction:column; }.credit-id { display:none; }.top-nav { gap:3px; }.nav-link { font-size:10px;padding:0 2px; }.brand-type { font-size:11px; } }
+
+/* 6-card live credits summary; each card shows a genuine sheet count. */
+.stats-cards { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.member-metric-breakdown { color:var(--muted);font-size:10px;line-height:1.5;margin-top:6px; }
+.member-sheet-alias { color:var(--muted);font-size:11px;margin-top:5px; }
+.credit-rank { width:58px; flex:0 0 58px; }
+@media (max-width:780px) { .stats-cards { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:420px) { .credit-rank { width:44px; flex-basis:44px; font-size:10px; } }

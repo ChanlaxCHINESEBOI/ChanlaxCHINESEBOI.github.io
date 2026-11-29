@@ -79,22 +79,37 @@
       // Ignore visual separator rows and empty cells.
       if(!name || /^(main|extended|legacy)(\s+list)?$/i.test(name))return;
       if(norm(name)==='challengename' || norm(name)==='levelname')return;
-      const rankMatch=get('rank').match(/\d+/); const rank=rankMatch?Number(rankMatch[0]):i+1;
+      const rankText=get('rank');
+      // '#1' .. '#50' are ranked. 'Legacy' is a separate, unranked section.
+      const rankMatch=rankText.match(/^\s*#?\s*(\d+)\s*$/);
+      const rank=rankMatch?Number(rankMatch[1]):null;
       const video=extractLink(get('video'));
       // The BBJ list's ID header is in column J (zero-based index 9).
       // Prefer the mapped ID header, falling back to J if the Visualization
       // response omitted or rearranged the header labels.
       const id=normalizeLevelId(get('id')) || normalizeLevelId(row[9]);
       const rawStatus=get('status').toLowerCase();
-      const status=rawStatus.includes('legacy')?'legacy':rawStatus.includes('extend')?'extended':rawStatus.includes('main')?'main':'';
-      out.push({uid:`${i}-${norm(name)}`,rank:rank>0?rank:i+1,name,creator:get('creator')||'Unknown creator',verifier:get('verifier'),video,id,description:get('description'),difficulty:get('difficulty'),status,records:get('records'),thumbnail:safeLink(get('thumbnail')),points:get('points')});
+      const status=/\blegacy\b/i.test(rankText)||rawStatus.includes('legacy')?'legacy':rawStatus.includes('extend')?'extended':rawStatus.includes('main')?'main':'';
+      out.push({uid:`${i}-${norm(name)}`,rank,name,creator:get('creator')||'Unknown creator',verifier:get('verifier'),video,id,description:get('description'),difficulty:get('difficulty'),status,records:get('records'),thumbnail:safeLink(get('thumbnail')),points:get('points'),sourceOrder:i});
     });
-    out.sort((a,b)=>a.rank-b.rank);
+    out.sort(compareLevels);
     return out;
   }
   function extractLink(s){ const raw=clean(s); if(!raw)return ''; const match=raw.match(/https?:\/\/[^\s)>,]+/i);return safeLink(match?match[0]:raw); }
   function ytId(url){if(!url)return ''; try {const u=new URL(url);const host=u.hostname.toLowerCase().replace(/^www\./,'');let id='';if(host==='youtu.be')id=u.pathname.split('/')[1];else if(['youtube.com','m.youtube.com','youtube-nocookie.com'].includes(host))id=u.searchParams.get('v') || u.pathname.match(/\/(?:shorts|embed|live)\/([^/?]+)/)?.[1];return /^[A-Za-z0-9_-]{11}$/.test(id||'')?id:'';} catch{return '';} }
-  function kind(level){if(level.status)return level.status;if(level.rank>C.extendedListEndsAt)return 'legacy';return level.rank>C.mainListEndsAt?'extended':'main';}
+  function kind(level){
+    if(level.status)return level.status;
+    if(!Number.isInteger(level.rank)||level.rank<1)return 'legacy';
+    if(level.rank>C.extendedListEndsAt)return 'legacy';
+    return level.rank>C.mainListEndsAt?'extended':'main';
+  }
+  function ranked(level){return Number.isInteger(level.rank)&&level.rank>0&&kind(level)!=='legacy';}
+  function rankLabel(level){return ranked(level)?'#'+level.rank:'Legacy';}
+  function compareLevels(a,b){
+    if(ranked(a)!==ranked(b))return ranked(a)?-1:1;
+    if(ranked(a)&&ranked(b))return a.rank-b.rank;
+    return (a.sourceOrder??0)-(b.sourceOrder??0);
+  }
   const demo = [
     {rank:1,name:'Neon Paradox',creator:'ExampleCreator',verifier:'ExamplePlayer',description:'A placeholder entry showing how your #1 challenge will appear.',difficulty:'Extreme',status:'main'},
     {rank:2,name:'Crystal Descent',creator:'SampleBuilder',verifier:'DemoVerifier',description:'Replace these example entries by enabling public viewing of the connected Google Sheet.',difficulty:'Extreme',status:'main'},
@@ -160,7 +175,7 @@
     if(C.rulesUrl && safeLink(C.rulesUrl)){$('#rulesLink').href=C.rulesUrl;$('#rulesLink').hidden=false;}
   }
   function renderAll(){
-    text($('#totalStat'),fmt(levels.length));
+    text($('#totalStat'),fmt(levels.filter(ranked).length));
     text($('#creatorStat'),fmt(new Set(levels.map(x=>x.creator.toLowerCase()).filter(x=>x && x!=='unknown creator')).size));
     text($('#videoStat'),fmt(levels.filter(x=>!!x.video).length));
     text($('#stripLabel'),isDemo?'Design preview — sample levels':lastLoad?'Live sheet · refreshed '+lastLoad.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'Community maintained');
@@ -175,7 +190,7 @@
     if(!visible.some(x=>x.uid===selectedId))selectedId=visible[0].uid;
     visible.forEach(level=>{
       const btn=el('button','level-row'+(level.uid===selectedId?' selected':''));btn.type='button';btn.setAttribute('aria-pressed',String(level.uid===selectedId));
-      btn.append(el('span','level-position','#'+level.rank));
+      btn.append(el('span','level-position',rankLabel(level)));
       const mark=el('span','level-mark');mark.append(el('span','level-mark-inner','◆'));btn.append(mark);
       const info=el('span','level-info');
       info.append(el('strong','level-name',level.name),el('small','level-by','by '+level.creator));
@@ -193,9 +208,9 @@
   }
   function renderDetail(level){const root=$('#detailPanel');root.replaceChildren();
     if(!level){const empty=el('div','detail-empty');empty.append(el('span','detail-empty-shape','◇'),el('h3','','Nothing to show yet'),el('p','','Try another list category or search.'));root.append(empty);return;}
-    const header=el('div','detail-header');const crumb=el('div','detail-crumb');crumb.append(el('span','','CHALLENGE DETAILS'),el('span','crumb-dot','/'),el('span','crumb-highlight','#'+level.rank));header.append(crumb);
+    const header=el('div','detail-header');const crumb=el('div','detail-crumb');crumb.append(el('span','','CHALLENGE DETAILS'),el('span','crumb-dot','/'),el('span','crumb-highlight',rankLabel(level)));header.append(crumb);
     const actions=el('div','detail-actions');const share=el('button','small-icon-button');share.title='Copy link to this challenge';share.setAttribute('aria-label','Copy challenge link');share.textContent='↗';share.addEventListener('click',async()=>{const link=new URL(location.href);link.searchParams.set('challenge',level.name);try{await navigator.clipboard.writeText(link.href);toast('Challenge link copied.');}catch{toast('Challenge: '+level.name);}});actions.append(share);header.append(actions);root.append(header);
-    const marquee=el('div','detail-titlebox');const pill=el('span','rank-pill',`#${level.rank} · ${kind(level).toUpperCase()} LIST`);marquee.append(pill,el('h3','detail-title',level.name));
+    const marquee=el('div','detail-titlebox');const pill=el('span','rank-pill',`${rankLabel(level)} · ${kind(level).toUpperCase()} LIST`);marquee.append(pill,el('h3','detail-title',level.name));
     const by=el('div','title-by');
     by.append(document.createTextNode('Created by '),el('strong','',level.creator));
     if (level.id) by.append(el('span','title-level-id',' · Level ID: '+level.id));
@@ -213,18 +228,44 @@
     if(!bottom.childNodes.length){bottom.append(el('span','','Level details are maintained in the community spreadsheet.'),el('span','tiny-stars','✦ ✦ ✦'));}root.append(bottom);
   }
 
-const configuredMembers = () => Array.isArray(C.members) && C.members.length ? C.members.map(clean).filter(Boolean) : [C.ownerName];
-function creditNames(member) {
-  const aliases=(C.memberAliases && C.memberAliases[member]) || [];
-  return new Set([member,...(Array.isArray(aliases)?aliases:[])].map(norm));
+function knownMemberNames() {
+  const mapping=new Map();
+  const configured=Array.isArray(C.members)?C.members.map(clean).filter(Boolean):[];
+  for (const displayName of configured) {
+    const rawAliases=C.memberAliases?.[displayName];
+    const names=[displayName,...(Array.isArray(rawAliases)?rawAliases:[])];
+    names.forEach(alias=>{
+      const key=norm(alias);
+      if(key && !mapping.has(key)) mapping.set(key,displayName);
+    });
+  }
+  return mapping;
 }
-function memberData(member) {
-  const aliases=creditNames(member);
-  const created=levels.filter(l=>aliases.has(norm(l.creator)));
-  const verified=levels.filter(l=>aliases.has(norm(l.verifier)));
-  return {name:member,created,verified,hardestVerified:verified.length?verified[0]:null,hardestCreated:created.length?created[0]:null};
+// All profiles are discovered from the live spreadsheet. Every creator and
+// verifier credit counts once under its canonical display name, with aliases.
+function memberList() {
+  const mapping=knownMemberNames(), found=new Map();
+  for (const level of levels) {
+    for (const [column,collection] of [['creator','created'],['verifier','verified']]) {
+      const sheetName=clean(level[column]);
+      if(!sheetName||norm(sheetName)==='unknowncreator'||norm(sheetName)==='unknownverifier')continue;
+      const displayName=mapping.get(norm(sheetName))||sheetName;
+      const key=norm(displayName);
+      if(!found.has(key))found.set(key,{name:displayName,created:[],verified:[],sourceNames:new Set()});
+      const person=found.get(key);
+      person.sourceNames.add(sheetName);
+      person[collection].push(level);
+    }
+  }
+  return [...found.values()].map(p=>{
+    p.created.sort(compareLevels);p.verified.sort(compareLevels);
+    p.hardestCreated=p.created.find(ranked)||null;
+    p.hardestVerified=p.verified.find(ranked)||null;
+    p.rankedCreated=p.created.filter(ranked).length;
+    p.rankedVerified=p.verified.filter(ranked).length;
+    return p;
+  });
 }
-function memberList() { return configuredMembers().map(memberData); }
 function memberInitials(name) { return name.split(/\s+/).map(s=>s[0]).join('').slice(0,2).toUpperCase(); }
 function memberAvatar(person,klass='member-avatar') {
   if(norm(person)===norm(C.ownerName)){
@@ -234,7 +275,7 @@ function memberAvatar(person,klass='member-avatar') {
 }
 function renderHome() {
   const root=$('#homeTopLevels');root.replaceChildren();
-  const top=levels.slice().sort((a,b)=>a.rank-b.rank).slice(0,3);
+  const top=levels.filter(ranked).slice().sort(compareLevels).slice(0,3);
   if(!top.length){ root.append(el('div','home-loading',lastLoad?'No ranked levels found yet.':'Waiting for the public spreadsheet.')); }
   else top.forEach(level=>{
     const button=el('button','home-level-row');button.type='button';
@@ -244,10 +285,14 @@ function renderHome() {
     button.addEventListener('click',()=>openLevel(level));root.append(button);
   });
   const team=$('#homeMembers');team.replaceChildren();
-  configuredMembers().forEach(name=>{
+  const people=memberList().sort((a,b)=>b.verified.length-a.verified.length||b.created.length-a.created.length||a.name.localeCompare(b.name));
+  if(!people.length)team.append(el('p','member-none','Team credits will appear after the spreadsheet loads.'));
+  people.forEach(person=>{
+    const name=person.name;
     const btn=el('button','team-person');btn.type='button';
     btn.append(memberAvatar(name,'team-avatar'));
-    const info=el('span','team-person-info');info.append(el('strong','',name),el('small','',norm(name)===norm(C.ownerName)?'List owner':'List member'));
+    const info=el('span','team-person-info');
+    info.append(el('strong','',name),el('small','',person.verified.length+' '+(person.verified.length===1?'verifier credit':'verifier credits')+' · '+person.created.length+' '+(person.created.length===1?'creator credit':'creator credits')));
     btn.append(info,el('span','team-arrow','↗'));
     btn.addEventListener('click',()=>{selectedMember=name;navigate('stats');renderStats();});team.append(btn);
   });
@@ -265,10 +310,10 @@ function renderStats() {
   const totalVerified=people.reduce((a,p)=>a+p.verified.length,0);
   const totalCreated=people.reduce((a,p)=>a+p.created.length,0);
   const cards=el('div','stats-cards');
-  [['List levels',levels.length,'#'],['Listed members',people.length,'◇'],['Verifier credits',totalVerified,'✓'],['Creator credits',totalCreated,'◈']].forEach(([name,num,symbol])=>{
+  [['Ranked challenges',levels.filter(ranked).length,'#'],['Legacy challenges',levels.filter(l=>kind(l)==='legacy').length,'◷'],['Credited members',people.length,'◇'],['Verifier credits',totalVerified,'✓'],['Creator credits',totalCreated,'◈'],['Total list entries',levels.length,'≡']].forEach(([name,num,symbol])=>{
     const card=el('div','large-stat-card');card.append(el('span','large-stat-icon',symbol),el('strong','',fmt(num)),el('small','',name));cards.append(card);
   });root.append(cards);
-  const note=el('div','stats-data-note');note.append(el('strong','', 'How these stats work'),el('span','',' Counts below are based on creator and verifier credits in the public spreadsheet. They are not player completion records or Pointercrate points. Names can be matched with aliases in site-config.js.'));root.append(note);
+  const note=el('div','stats-data-note');note.append(el('strong','', 'How these stats work'),el('span','',' All figures come from the public spreadsheet. Numbered entries are ranked and entries marked Legacy are unranked. Creator/verifier credits are not completion records or Pointercrate points. Display-name aliases can be edited in site-config.js.'));root.append(note);
   const viewer=el('div','member-stats-viewer');const sidebar=el('aside','member-stats-sidebar');
   const search=el('div','member-search-wrap');const searchInput=el('input','member-search');searchInput.type='search';searchInput.placeholder='Search members…';searchInput.setAttribute('aria-label','Search members');searchInput.value=memberQuery;
   searchInput.addEventListener('input',e=>{memberQuery=e.target.value;renderStats();const input=$('#memberStatsSearch');if(input){input.focus();input.setSelectionRange(memberQuery.length,memberQuery.length);}});
@@ -276,35 +321,43 @@ function renderStats() {
   const controls=el('div','member-view-controls');const sorter=el('select','member-sort');sorter.setAttribute('aria-label','Sort members');
   [['verified','Most verifications'],['created','Most creations'],['name','Name A–Z']].forEach(([v,title])=>{const opt=el('option','',title);opt.value=v;opt.selected=v===memberSort;sorter.append(opt);});
   sorter.addEventListener('change',()=>{memberSort=sorter.value;renderStats();});controls.append(sorter);sidebar.append(controls);
-  const sorted=people.filter(p=>norm(p.name).includes(norm(memberQuery)));
+  const sorted=people.filter(p=>norm(p.name).includes(norm(memberQuery))||[...p.sourceNames].some(alias=>norm(alias).includes(norm(memberQuery))));
   if(memberSort==='verified')sorted.sort((a,b)=>b.verified.length-a.verified.length||b.created.length-a.created.length||a.name.localeCompare(b.name));
   if(memberSort==='created')sorted.sort((a,b)=>b.created.length-a.created.length||b.verified.length-a.verified.length||a.name.localeCompare(b.name));
   if(memberSort==='name')sorted.sort((a,b)=>a.name.localeCompare(b.name));
   const list=el('div','member-view-list');
   if(!sorted.length) list.append(el('div','member-none','No members match this search.'));
   sorted.forEach((p,i)=>{const row=el('button','member-view-row'+(p.name===selectedMember?' selected':''));row.type='button';row.setAttribute('aria-pressed',String(p.name===selectedMember));row.append(el('span','member-view-rank',String(i+1).padStart(2,'0')),memberAvatar(p.name,'member-mini-avatar'));
-    const info=el('span','member-view-info');info.append(el('strong','',p.name),el('small','',p.verified.length+' verified · '+p.created.length+' created'));row.append(info,el('span','member-view-chevron','›'));
+    const info=el('span','member-view-info');info.append(el('strong','',p.name),el('small','',p.verified.length+' '+(p.verified.length===1?'verifier credit':'verifier credits')+' · '+p.created.length+' '+(p.created.length===1?'creator credit':'creator credits')));row.append(info,el('span','member-view-chevron','›'));
     row.addEventListener('click',()=>{selectedMember=p.name;renderStats();});list.append(row);});
   sidebar.append(list);viewer.append(sidebar);
   const detail=el('section','member-view-detail');
-  const p=people.find(p=>p.name===selectedMember)||people[0];
-  if(!p){detail.append(el('p','member-none','No team members added yet.'));viewer.append(detail);root.append(viewer);return;}
+  const p=sorted.find(p=>p.name===selectedMember)||sorted[0]||null;
+  if(!p){detail.append(el('p','member-none',people.length?'No members match this search.':'No creator or verifier credits available yet.'));viewer.append(detail);root.append(viewer);return;}
   const header=el('div','member-profile-heading');header.append(memberAvatar(p.name,'member-profile-avatar'));
-  const title=el('div','member-profile-heading-copy');title.append(el('span','section-kicker',norm(p.name)===norm(C.ownerName)?'LIST OWNER':'BBJ TEAM MEMBER'),el('h3','',p.name),el('p','','Stats from the latest published challenge list'));
+  const title=el('div','member-profile-heading-copy');title.append(el('span','section-kicker',norm(p.name)===norm(C.ownerName)?'LIST OWNER':'BBJ TEAM MEMBER'),el('h3','',p.name),el('p','','Credits from the current public spreadsheet'));
+  const names=[...p.sourceNames];
+  if(names.some(n=>norm(n)!==norm(p.name)))title.append(el('p','member-sheet-alias','Spreadsheet credit: '+names.join(', ')));
   header.append(title);detail.append(header);
-  const metric=el('div','member-metric-grid');[['Verifications',p.verified.length],['Created levels',p.created.length],['Best verification',p.hardestVerified?'#'+p.hardestVerified.rank:'—'],['Best creation',p.hardestCreated?'#'+p.hardestCreated.rank:'—']].forEach(([name,val])=>{
-    const stat=el('div','member-metric');stat.append(el('strong','',String(val)),el('small','',name));metric.append(stat);
+  const metric=el('div','member-metric-grid');
+  [
+    ['Verifier credits',p.verified.length,`${p.rankedVerified} ranked · ${p.verified.length-p.rankedVerified} Legacy`],
+    ['Creator credits',p.created.length,`${p.rankedCreated} ranked · ${p.created.length-p.rankedCreated} Legacy`],
+    ['Highest ranked verification',p.hardestVerified?'#'+p.hardestVerified.rank:'—','Legacy entries have no ranking'],
+    ['Highest ranked creation',p.hardestCreated?'#'+p.hardestCreated.rank:'—','Legacy entries have no ranking']
+  ].forEach(([name,val,sub])=>{
+    const stat=el('div','member-metric');stat.append(el('strong','',String(val)),el('small','',name),el('span','member-metric-breakdown',sub));metric.append(stat);
   });detail.append(metric);
   const tabs=el('div','member-detail-toolbar');tabs.append(el('h4','','Credited challenges'));
   const sort=el('select','member-level-sort');sort.setAttribute('aria-label','Sort credited levels');
-  [['rank','Rank (hardest first)'],['name','Alphabetical']].forEach(([v,label])=>{const o=el('option','',label);o.value=v;o.selected=memberLevelSort===v;sort.append(o);});
+  [['rank','Ranked first, then Legacy'],['name','Alphabetical']].forEach(([v,label])=>{const o=el('option','',label);o.value=v;o.selected=memberLevelSort===v;sort.append(o);});
   sort.addEventListener('change',()=>{memberLevelSort=sort.value;renderStats();});tabs.append(sort);detail.append(tabs);
   const section=el('div','member-credited-list');
   [['Verified',p.verified],['Created',p.created]].forEach(([heading,source])=>{
     section.append(el('h5','member-credit-heading',heading+' ('+source.length+')'));
-    const ls=source.slice().sort(memberLevelSort==='rank'?(a,b)=>a.rank-b.rank:(a,b)=>a.name.localeCompare(b.name));
+    const ls=source.slice().sort(memberLevelSort==='rank'?compareLevels:(a,b)=>a.name.localeCompare(b.name));
     if(!ls.length) section.append(el('div','member-none','No '+heading.toLowerCase()+' levels credited under this name in the current sheet.'));
-    ls.forEach(level=>{const row=el('button','member-credit-row');row.type='button';row.append(el('span','credit-rank','#'+level.rank),el('span','credit-name',level.name),el('span','credit-id',level.id?'ID '+level.id:''),el('span','credit-arrow','↗'));row.addEventListener('click',()=>openLevel(level));section.append(row);});
+    ls.forEach(level=>{const row=el('button','member-credit-row');row.type='button';row.append(el('span','credit-rank',rankLabel(level)),el('span','credit-name',level.name),el('span','credit-id',level.id?'ID '+level.id:''),el('span','credit-arrow','↗'));row.addEventListener('click',()=>openLevel(level));section.append(row);});
   });detail.append(section);
   viewer.append(detail);root.append(viewer);
 }
