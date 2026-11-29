@@ -284,8 +284,22 @@ function memberList() {
   }
   function memberInitials(name) { return name.split(/\s+/).map(s=>s[0]).join('').slice(0,2).toUpperCase(); }
 function memberAvatar(person,klass='member-avatar') {
-  if(norm(person)===norm(C.ownerName)){
-    const img=el('img',klass);img.src='owner-avatar.jpg';img.alt='Owner profile picture';img.loading='lazy';return img;
+  // Match each member's canonical BBJ name; aliases are resolved by memberList().
+  const user=norm(person);
+  const picture=user===norm(C.ownerName) ? 'owner-avatar.jpg'
+    : user==='mrrasclat' ? 'mr-rasclat-pfp.png'
+    : user==='krystianlolol' ? 'krystianlolol-pfp.png'
+    : '';
+  if(picture){
+    const img=el('img',klass);
+    img.src=picture;
+    img.alt=person+' profile picture';
+    img.loading='lazy';
+    // If an image was not uploaded yet, show initials instead of a broken icon.
+    img.addEventListener('error',()=>{
+      img.replaceWith(el('span',klass+' avatar-placeholder',memberInitials(person)));
+    },{once:true});
+    return img;
   }
   return el('span',klass+' avatar-placeholder',memberInitials(person));
 }
