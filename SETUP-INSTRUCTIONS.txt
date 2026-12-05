@@ -1,0 +1,10 @@
+Your BBJ Challenge Submissions review sheet is already created: https://docs.google.com/spreadsheets/d/1wy257KNC0stU5DMcqUxJifZlKOtLDojJ7X1lAPpIUKY/edit
+
+Only the Google Apps Script deployment requires action from you:
+1. Open that Google Sheet. Click Extensions > Apps Script.
+2. Paste the contents of SETUP/AppsScript-Code.gs into the code editor and Save.
+3. Deploy > New deployment > Web app > Execute as Me > Access Anyone > Deploy. Authorize when asked.
+4. Copy the URL ending /exec.
+5. Open submit-config.js in your GitHub repo, paste the URL between the quotes, and commit.
+
+The five website files in this ZIP are ready to upload to GitHub if you have not uploaded them yet. Keep the review sheet private.

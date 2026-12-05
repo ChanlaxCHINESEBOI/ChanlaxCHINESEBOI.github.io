@@ -3,7 +3,7 @@
 // 2. Copy its spreadsheet ID into REVIEW_SHEET_ID below.
 // 3. Deploy as a Web App: Execute as Me, Access: Anyone.
 // 4. Copy the /exec URL into submit-config.js on your website.
-const REVIEW_SHEET_ID = 'PASTE_YOUR_NEW_REVIEW_SHEET_ID_HERE';
+const REVIEW_SHEET_ID = '1wy257KNC0stU5DMcqUxJifZlKOtLDojJ7X1lAPpIUKY';
 const TAB_NAME = 'Submissions';
 const HEADERS = ['Submitted at','Status','Level name','Level ID','Creator','Verifier','Length (seconds)','Gameplay focus','Verification video','Discord','Notes'];
 function doGet(){
