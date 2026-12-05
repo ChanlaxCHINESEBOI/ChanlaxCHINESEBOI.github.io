@@ -31,9 +31,11 @@
     try { document.documentElement.dataset.theme = localStorage.getItem('bbj-theme') === 'dark' ? 'dark' : 'light'; }
     catch (_) { document.documentElement.dataset.theme = 'light'; }
   </script>
-  <link rel="stylesheet" href="styles.css?v=bbj-winter-aredl-20261205">
+  <link rel="stylesheet" href="styles.css?v=bbj-submit-1">
   <script defer src="site-config.js"></script>
-  <script defer src="app.js?v=bbj-winter-aredl-20261205"></script>
+  <script defer src="app.js?v=bbj-submit-1"></script>
+  <script defer src="submit-config.js?v=bbj-submit-1"></script>
+  <script defer src="submit.js?v=bbj-submit-1"></script>
 </head>
 <body>
   <div class="edge-band edge-band-left" aria-hidden="true"></div>
@@ -56,6 +58,7 @@
         <button class="nav-link" data-page="stats">Stats Viewer</button>
         <a class="nav-link nav-link-roulette" href="#roulette" data-page="roulette">Roulette</a>
         <button class="nav-link" data-page="guidelines">BBJ Rules</button>
+        <button class="nav-link" data-page="submit">Submit a Challenge</button>
         <button class="nav-link" data-page="contact">Contact</button>
       </nav>
       <div class="header-actions">
@@ -76,7 +79,7 @@
           <h1 id="heroTitle">BobbyBoJangles Challenge <span>List</span></h1>
           <p id="heroDescription">A community-ranked collection of the toughest short Geometry Dash challenges.</p>
           <div class="hero-buttons">
-            <button class="button button-primary" id="exploreBtn">Browse challenges <span aria-hidden="true">→</span></button>
+            <button class="button button-primary" id="exploreBtn">Browse challenges <span aria-hidden="true">→</span></button><button class="button button-outline" data-page-link="submit" type="button">Submit a challenge →</button>
             <span class="hero-extra">Owner: <strong id="heroOwner">Ch4nlax</strong> &nbsp;·&nbsp; Google Sheets rankings</span>
           </div>
         </div>
@@ -117,7 +120,7 @@
       </div>
       <a class="home-roulette-link" href="#roulette" data-page-link="roulette">PLAY ROULETTE <span aria-hidden="true">↗</span></a>
     </div>
-    <div class="home-rule-bar"><span class="rule-bar-icon">i</span><div><strong>Before submitting</strong><span>Levels must be 30 seconds or shorter. Top 3 entries require video proof.</span></div><button class="button button-blue-outline" type="button" data-page-link="guidelines">Read BBJ rules →</button></div>
+    <div class="home-rule-bar"><span class="rule-bar-icon">i</span><div><strong>Before submitting</strong><span>Levels must be 30 seconds or shorter. Top 3 entries require video proof.</span></div><button class="button button-blue-outline" type="button" data-page-link="submit">Submit your level →</button></div>
     <div class="home-feature-head team-heading"><div><span class="section-kicker">MEMBERS</span><h2>Our members</h2><p>Creators and verifiers credited on the list.</p></div><button type="button" class="text-link" data-page-link="stats">Explore member stats →</button></div>
     <div class="team-grid" id="homeMembers"></div>
   </div>
@@ -258,7 +261,43 @@
           </div>
           <div class="rules-cta"><div><h3>Questions about a rule or ranking?</h3><p>Discuss it with the list owners before changing a placement.</p></div><a class="button button-primary" id="rulesLink" hidden target="_blank" rel="noopener noreferrer">Community rules ↗</a></div>
         </section>
-        <section class="page" id="page-contact">
+        
+<section class="page" id="page-submit">
+  <div class="section-intro"><div><span class="section-kicker">JOIN THE LIST</span><h2>Submit a Challenge</h2><p>Made a level for BBJ? Send it in for review.</p></div></div>
+  <div class="submit-layout">
+    <div class="submit-card">
+      <span class="section-kicker">YOUR SUBMISSION</span><h3>Level details</h3>
+      <p class="submit-muted">Fill this out and we'll check your challenge. Submissions don't get ranked automatically.</p>
+      <p class="submit-warning" id="submitSetup" hidden>Submissions aren't connected yet. The owner needs to set up the review sheet. You can contact Ch4nlax on Discord: <strong>xgj7</strong>.</p>
+      <form id="challengeSubmitForm" class="submit-form" novalidate>
+        <div class="submit-grid">
+          <label class="submit-field">Level name *<input name="levelName" required maxlength="100" placeholder="Level name"></label>
+          <label class="submit-field">Level ID *<input name="levelId" required inputmode="numeric" pattern="[0-9]{4,12}" maxlength="12" placeholder="e.g. 145048522"></label>
+          <label class="submit-field">Creator *<input name="creator" required maxlength="80" placeholder="GD username"></label>
+          <label class="submit-field">Verifier *<input name="verifier" required maxlength="80" placeholder="GD username"></label>
+          <label class="submit-field">Length in seconds *<input name="length" required type="number" min="1" max="30" step="0.1" placeholder="Max 30"></label>
+          <label class="submit-field">Gameplay focus<select name="focus"><option value="">Optional</option><option>Wave</option><option>Ship</option><option>Cube</option><option>Ball</option><option>UFO</option><option>Robot</option><option>Spider</option><option>Swing</option><option>Mixed</option><option>Other</option></select></label>
+        </div>
+        <label class="submit-field">Verification video *<input name="video" required type="url" maxlength="500" placeholder="https://www.youtube.com/watch?v=..."><small>Public video link, such as YouTube.</small></label>
+        <label class="submit-field">Discord username<input name="discord" maxlength="80" placeholder="Optional"></label>
+        <label class="submit-field">Extra info<textarea name="notes" maxlength="1000" rows="3" placeholder="Anything reviewers should know (optional)"></textarea></label>
+        <label class="submit-confirm"><input type="checkbox" name="agreed" required> I've read the BBJ rules and verified this level legitimately.</label>
+        <div class="submit-honeypot" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <p id="submitFeedback" class="submit-feedback" role="status" aria-live="polite"></p>
+        <button id="challengeSubmitBtn" class="button button-primary submit-button" type="submit">Send for review →</button>
+      </form>
+    </div>
+    <aside class="submit-aside">
+      <div class="submit-card"><span class="section-kicker">BEFORE SUBMITTING</span><h3>Quick rules</h3>
+        <ul><li>30 seconds or shorter</li><li>Original, decent-quality gameplay</li><li>Uploaded to GD servers</li><li>Legit verification, max 240 TPS</li><li>No external LDM or slow-trigger abuse</li><li>Top 3 needs video proof</li></ul>
+        <button class="button button-outline" data-page-link="guidelines" type="button">All BBJ rules →</button>
+      </div>
+      <div class="submit-card"><span class="section-kicker">REVIEW PROCESS</span><h3>What happens next?</h3><p class="submit-muted">Your entry goes to a separate review sheet. Ch4nlax can check it before adding anything to the rankings.</p></div>
+    </aside>
+  </div>
+</section>
+
+<section class="page" id="page-contact">
           <div class="section-intro"><div><div class="section-kicker">GET IN TOUCH</div><h2>Contact the list owner</h2><p>Questions about placements, rules or the challenge rankings?</p></div></div>
           <div class="contact-panel">
             <img class="contact-avatar" src="owner-avatar.jpg?v=bbj-winter-20261205" width="100" height="100" alt="Owner profile picture for Ch4nlax">
@@ -273,7 +312,7 @@
         </section>
       </div>
     </main>
-    <footer><div class="footer-brand"><strong id="footerName">BOBBYBOJANGLES CHALLENGE LIST</strong> <span id="footerDetails">· Owner: Ch4nlax · Discord: xgj7</span></div><div class="footer-links"><a href="#home" data-footer-page="home">Home</a><a href="#rankings" data-footer-page="rankings">Rankings</a><a href="#guidelines" data-footer-page="guidelines">BBJ Rules</a><a href="#roulette" data-footer-page="roulette">Roulette</a><a href="#contact" data-footer-page="contact">Contact</a><a id="footerSheet" target="_blank" rel="noopener noreferrer">Spreadsheet ↗</a></div><p>Independent community site. Not affiliated with RobTop Games or Pointercrate.</p></footer>
+    <footer><div class="footer-brand"><strong id="footerName">BOBBYBOJANGLES CHALLENGE LIST</strong> <span id="footerDetails">· Owner: Ch4nlax · Discord: xgj7</span></div><div class="footer-links"><a href="#home" data-footer-page="home">Home</a><a href="#rankings" data-footer-page="rankings">Rankings</a><a href="#guidelines" data-footer-page="guidelines">BBJ Rules</a><a href="#roulette" data-footer-page="roulette">Roulette</a><a href="#submit" data-footer-page="submit">Submit a Challenge</a><a href="#contact" data-footer-page="contact">Contact</a><a id="footerSheet" target="_blank" rel="noopener noreferrer">Spreadsheet ↗</a></div><p>Independent community site. Not affiliated with RobTop Games or Pointercrate.</p></footer>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>

@@ -783,3 +783,29 @@ html:has(#page-roulette:target) #page-roulette {display:block;}
 }
 @media(max-width:410px){.roulette-report-row {gap:8px;}.roulette-done-button{min-width:98px;}.roulette-report-aredl{padding:13px;}}
 @media(prefers-reduced-motion:reduce){.holiday-snowflake{display:none!important;}.roulette-done-button{transition:none;}}
+
+/* Submission page */
+.submit-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);gap:18px;align-items:start}
+.submit-card{background:var(--panel);border:1px solid var(--border);padding:26px}
+.submit-card h3{font:700 24px 'Space Grotesk',sans-serif;color:var(--heading);margin:8px 0 14px}
+.submit-muted{color:var(--muted);font-size:13px;line-height:1.7}
+.submit-aside{display:grid;gap:16px}
+.submit-aside ul{padding-left:18px;color:var(--muted);font-size:13px;line-height:2}
+.submit-form{display:grid;gap:16px;margin-top:22px}
+.submit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.submit-field{display:flex;flex-direction:column;gap:8px;color:var(--heading);font-size:12px;font-weight:700;min-width:0}
+.submit-field input,.submit-field select,.submit-field textarea{width:100%;box-sizing:border-box;background:var(--panel-alt);border:1px solid var(--border-strong);border-radius:6px;color:var(--heading);font:500 14px 'DM Sans',sans-serif;padding:12px;min-height:45px}
+.submit-field textarea{resize:vertical}
+.submit-field input:focus,.submit-field select:focus,.submit-field textarea:focus{outline:2px solid #0787c9;outline-offset:1px}
+.submit-field small{color:var(--muted);font-weight:400}
+.submit-confirm{display:flex;align-items:flex-start;gap:10px;color:var(--heading);font-size:12px;line-height:1.6}
+.submit-confirm input{margin-top:3px;accent-color:#0787c9}
+.submit-button{justify-content:center;min-height:46px;max-width:250px}
+.submit-button:disabled{opacity:.55;cursor:not-allowed}
+.submit-warning{background:var(--panel-alt);border-left:3px solid #ef8a2d;padding:14px;color:var(--heading);font-size:13px;line-height:1.6}
+.submit-feedback{margin:0;font-size:13px;line-height:1.5}
+.submit-feedback.is-error{color:#d25345}
+.submit-feedback.is-success{color:#15946c}
+.submit-honeypot{position:absolute!important;left:-10000px!important;width:1px;height:1px;overflow:hidden}
+@media(max-width:900px){.submit-layout{grid-template-columns:1fr}}
+@media(max-width:570px){.submit-grid{grid-template-columns:1fr}.submit-card{padding:18px}.submit-button{width:100%;max-width:none}}

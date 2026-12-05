@@ -597,7 +597,7 @@ function renderStats() {
     // Restart directly at 1% with another ID (not the previous one where possible).
     spinRoulette();
   }
-  function navigate(page){if(!['home','rankings','stats','roulette','guidelines','contact'].includes(page))page='home';activePage=page;$$('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));$$('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));history.replaceState(null,'','#'+page);if(window.scrollY>200)$('#page-'+page).scrollIntoView({behavior:'smooth',block:'start'});}
+  function navigate(page){if(!['home','rankings','stats','roulette','guidelines','submit','contact'].includes(page))page='home';activePage=page;$$('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));$$('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));history.replaceState(null,'','#'+page);if(window.scrollY>200)$('#page-'+page).scrollIntoView({behavior:'smooth',block:'start'});}
   // Choice is saved on the device. Light is the default for the Pointercrate-style layout.
   function initTheme(){
     const button=$('#themeToggle'), label=$('#themeLabel'), icon=$('#themeIcon');
@@ -649,7 +649,7 @@ function renderStats() {
     // such as https://bbjlist.space/#roulette and browser Back/Forward.
     window.addEventListener('hashchange',()=>{
       const page=(location.hash||'').slice(1);
-      if(['home','rankings','stats','roulette','guidelines','contact'].includes(page))navigate(page);
+      if(['home','rankings','stats','roulette','guidelines','submit','contact'].includes(page))navigate(page);
     });
     $$('.segment').forEach(x=>x.addEventListener('click',()=>{currentFilter=x.dataset.filter;$$('.segment').forEach(b=>b.classList.toggle('active',b===x));renderRanking();}));
     $('#searchInput').addEventListener('input',renderRanking);
@@ -690,7 +690,7 @@ function renderStats() {
       catch(_){toast('Level ID: '+current.id);}
     });
     $('#exploreBtn').addEventListener('click',()=>{navigate('rankings');$('#page-rankings').scrollIntoView({behavior:'smooth',block:'start'});});
-    const initial=(location.hash||'').replace('#','');if(['home','rankings','stats','roulette','guidelines','contact'].includes(initial))navigate(initial);
+    const initial=(location.hash||'').replace('#','');if(['home','rankings','stats','roulette','guidelines','submit','contact'].includes(initial))navigate(initial);
     refresh({quiet:true}).then(()=>{
       const wanted=new URLSearchParams(location.search).get('challenge');
       if(wanted){const found=levels.find(x=>norm(x.name)===norm(wanted));if(found){currentFilter='all';$$('.segment').forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'));selectedId=found.uid;renderRanking();}}

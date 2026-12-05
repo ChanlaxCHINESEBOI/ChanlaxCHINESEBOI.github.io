@@ -1,0 +1,44 @@
+BOBBYBOJANGLES — SUBMIT A CHALLENGE SETUP
+
+Upload these FIVE website files to the ROOT of your GitHub Pages repository:
+  index.html
+  app.js
+  styles.css
+  submit.js
+  submit-config.js
+
+The form page will appear at https://bbjlist.space/#submit.
+It will show 'Submissions aren't connected yet' until you finish the setup below.
+DO NOT upload AppsScript-Code.gs to GitHub; it is for Google Apps Script.
+
+CONNECT THE FORM TO A PRIVATE REVIEW SPREADSHEET
+1. Go to https://sheets.google.com and create a NEW spreadsheet named 'BBJ Challenge Submissions'.
+   Do not use your public rankings spreadsheet. Keep the new one PRIVATE.
+2. Copy its spreadsheet ID from the URL:
+   https://docs.google.com/spreadsheets/d/SPREADSHEET_ID/edit
+3. In that spreadsheet, click Extensions > Apps Script.
+4. Delete the default code and paste all the contents of AppsScript-Code.gs.
+5. Replace PASTE_YOUR_NEW_REVIEW_SHEET_ID_HERE with your new spreadsheet ID.
+6. Click Save.
+7. Click Deploy > New deployment > select 'Web app'.
+   Description: BBJ submissions
+   Execute as: Me
+   Who has access: Anyone
+8. Click Deploy, authorize the script when prompted, and copy the WEB APP URL
+   (it ends with /exec, not /dev).
+9. In your GitHub repo, edit submit-config.js and paste the URL between the quotes:
+   window.BBJ_SUBMIT_ENDPOINT = 'https://script.google.com/macros/s/XXXXX/exec';
+   Commit the change.
+10. Wait for GitHub Pages to update. Refresh https://bbjlist.space/#submit
+    with Ctrl+Shift+R. Test with a sample submission.
+11. Check the PRIVATE Google spreadsheet for a new row marked PENDING.
+    Review submissions manually before adding accepted entries to your public list.
+
+IMPORTANT:
+- The review sheet must remain private. Never put its ID or contents in your public website code.
+- The Apps Script web app accepts public submissions; spam is possible.
+  Review submissions before adding them to the ranked list.
+- The site does not upload videos: users paste a video URL.
+- The form won't send submissions until the Web App URL is configured.
+- If you change Apps Script code later, redeploy a new version of the web app.
+- Your existing rankings Google Sheet remains unchanged.
