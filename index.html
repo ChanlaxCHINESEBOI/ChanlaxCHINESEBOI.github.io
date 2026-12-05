@@ -31,9 +31,9 @@
     try { document.documentElement.dataset.theme = localStorage.getItem('bbj-theme') === 'dark' ? 'dark' : 'light'; }
     catch (_) { document.documentElement.dataset.theme = 'light'; }
   </script>
-  <link rel="stylesheet" href="styles.css?v=nav-unified-2">
+  <link rel="stylesheet" href="styles.css?v=progressive-20261205">
   <script defer src="site-config.js"></script>
-  <script defer src="app.js?v=roulette-fix-20261129"></script>
+  <script defer src="app.js?v=progressive-20261205"></script>
 </head>
 <body>
   <div class="edge-band edge-band-left" aria-hidden="true"></div>
@@ -105,9 +105,9 @@
     <div class="home-roulette-feature" aria-label="Challenge Roulette feature">
       <div class="home-roulette-emblem" aria-hidden="true"><span>?</span><small>GD</small></div>
       <div class="home-roulette-copy">
-        <span class="home-roulette-kicker">NEW FEATURE · RANDOM CHALLENGE</span>
+        <span class="home-roulette-kicker">PROGRESSIVE MODE · 1% TO 100%</span>
         <h2>Challenge Roulette <span aria-hidden="true">✦</span></h2>
-        <p>Feeling lucky? Get a random challenge from the list. <strong>Only the Geometry Dash level ID appears — never the name.</strong></p>
+        <p>Start at <strong>1%</strong>, then unlock a fresh ID at <strong>2%, 3%, and beyond</strong>. Only IDs appear — never names.</p>
       </div>
       <a class="home-roulette-link" href="#roulette" data-page-link="roulette">PLAY ROULETTE <span aria-hidden="true">↗</span></a>
     </div>
@@ -132,23 +132,33 @@
 
 
 
-        <section class="page" id="page-roulette">
-          <div class="section-intro">
+        <section class="page roulette-page" id="page-roulette">
+          <div class="section-intro roulette-heading">
             <div>
-              <div class="section-kicker">LUCK OF THE LIST</div>
-              <h2>Challenge Roulette</h2>
-              <p>Spin for a random BBJ challenge. This mode only shows the <strong>level ID</strong> — never the level name.</p>
+              <div class="section-kicker">BBJ ARCADE / PROGRESSIVE MODE</div>
+              <h2>Roulette <span class="roulette-v2-label">3.0 ✦</span></h2>
+              <p>Reach <strong>1%</strong> on the first ID, then <strong>2%</strong> on a new ID, and keep climbing to <strong>100%</strong>. Can't reach the target? Restart at 1%.</p>
             </div>
+            <span class="roulette-live-chip"><span class="roulette-live-dot"></span> LIVE FROM THE BBJ SHEET</span>
           </div>
+
+          <div class="roulette-progressive-banner" aria-label="Progressive roulette rules">
+            <div><span class="roulette-guide-number">01</span><strong>GET YOUR ID</strong><small>Only the level ID is shown.</small></div>
+            <span class="roulette-guide-arrow" aria-hidden="true">→</span>
+            <div><span class="roulette-guide-number">02</span><strong>REACH YOUR %</strong><small>1% → 2% → 3% → … → 100%</small></div>
+            <span class="roulette-guide-arrow" aria-hidden="true">→</span>
+            <div><span class="roulette-guide-number">03</span><strong>LEVEL UP</strong><small>A new ID unlocks each step.</small></div>
+          </div>
+
           <div class="roulette-shell">
             <div class="roulette-hero-card">
-              <div class="roulette-orb"></div>
-              <div class="roulette-label">BBJ CHALLENGE RANDOMIZER</div>
-              <h3>Roll a challenge ID</h3>
-              <p>Choose a pool, hit spin, and get a random challenge from the BBJ list with a dramatic reveal.</p>
+              <div class="roulette-orb" aria-hidden="true"></div>
+              <div class="roulette-label">THE PROGRESSIVE CHALLENGE MACHINE</div>
+              <h3>One percent higher.</h3>
+              <p>Start at 1%. Each time you reach your target in Geometry Dash, confirm it to reveal a new level ID and raise the target by 1%.</p>
               <div class="roulette-controls">
-                <label class="roulette-select-wrap">
-                  <span>Pool</span>
+                <label class="roulette-select-wrap" for="roulettePool">
+                  <span>CHOOSE YOUR POOL</span>
                   <select id="roulettePool">
                     <option value="main">Main List (#1–50)</option>
                     <option value="extended">Extended (#51–75)</option>
@@ -156,31 +166,64 @@
                     <option value="all">All Challenges</option>
                   </select>
                 </label>
-                <button class="button button-primary roulette-spin" id="rouletteSpinBtn" type="button">Spin roulette ✦</button>
-                <button class="button button-outline roulette-copy" id="rouletteCopyBtn" type="button" disabled>Copy ID</button>
+                <label class="roulette-toggle" for="rouletteNoRepeat">
+                  <input id="rouletteNoRepeat" type="checkbox" checked>
+                  <span class="roulette-switch" aria-hidden="true"></span>
+                  <span><strong>Fresh IDs first</strong><small>Use every ID before the pool cycles again. Avoid back-to-back repeats.</small></span>
+                </label>
+                <button class="button button-primary roulette-spin" id="rouletteSpinBtn" type="button">✦ START 1% RUN</button>
+                <button class="button button-outline roulette-copy" id="rouletteCopyBtn" type="button" disabled>Copy level ID</button>
+                <div class="roulette-control-message" id="rouletteControlMessage" role="status" aria-live="polite">Your run starts at 1%. You only advance by reaching the target.</div>
               </div>
             </div>
 
-            <div class="roulette-result-card" id="rouletteResultCard">
+            <div class="roulette-result-card" id="rouletteResultCard" aria-live="polite">
               <div class="roulette-result-top">
                 <span class="roulette-chip" id="roulettePoolLabel">MAIN LIST</span>
-                <span class="roulette-chip roulette-chip-muted" id="rouletteSpinCount">READY</span>
+                <span class="roulette-chip roulette-chip-muted" id="rouletteSpinCount">STAGE 01 / 100</span>
+              </div>
+              <div class="roulette-target-block">
+                <span class="roulette-target-eyebrow">PERCENT YOU MUST REACH</span>
+                <strong class="roulette-target-value" id="rouletteTargetDisplay">1<span>%</span></strong>
+                <span class="roulette-target-caption" id="rouletteTargetCaption">Reach 1% to advance.</span>
               </div>
               <div class="roulette-id-wrap">
-                <div class="roulette-id-label">ROLLED LEVEL ID</div>
+                <div class="roulette-id-label">YOUR LEVEL ID · NAME HIDDEN</div>
                 <div class="roulette-id" id="rouletteIdDisplay">—</div>
-                <div class="roulette-id-sub" id="rouletteRankDisplay">Press <strong>Spin roulette</strong> to begin.</div>
+                <div class="roulette-id-sub" id="rouletteRankDisplay">Press Start to receive a random level ID.</div>
               </div>
-              <div class="roulette-reveal-bar">
-                <div class="roulette-reveal-fill" id="rouletteRevealFill"></div>
+              <div class="roulette-reveal-bar" aria-hidden="true"><div class="roulette-reveal-fill" id="rouletteRevealFill"></div></div>
+              <div class="roulette-outcome" aria-label="Progressive run actions">
+                <button type="button" class="roulette-action roulette-action-clear" id="rouletteClearBtn" disabled><span>✓</span> <span id="rouletteClearLabel">I REACHED 1%</span></button>
+                <button type="button" class="roulette-action roulette-action-skip" id="rouletteSkipBtn"><span>↻</span> RESTART AT 1%</button>
               </div>
               <div class="roulette-foot">
-                <div class="roulette-foot-stat"><strong id="rouletteAvailableCount">0</strong><small>available in pool</small></div>
-                <div class="roulette-foot-stat"><strong id="rouletteLastType">ID ONLY</strong><small>name hidden</small></div>
-                <div class="roulette-foot-stat"><strong id="rouletteRankType">—</strong><small>rank / archive</small></div>
+                <div class="roulette-foot-stat"><strong id="rouletteAvailableCount">0</strong><small>IDs in this pool</small></div>
+                <div class="roulette-foot-stat"><strong id="rouletteLastType">FRESH FIRST</strong><small>selection mode</small></div>
+                <div class="roulette-foot-stat"><strong id="rouletteRankType">1%</strong><small>current target</small></div>
               </div>
             </div>
           </div>
+
+          <section class="roulette-dashboard" aria-label="Progressive roulette progress">
+            <div class="roulette-dashboard-heading">
+              <div><span class="section-kicker">PROGRESSIVE RUN TRACKER</span><h3>Climb to 100%</h3><p>Your self-reported progress is saved on this browser. It does not affect the official rankings.</p></div>
+              <button type="button" class="roulette-reset" id="rouletteResetBtn">↻ Restart run at 1%</button>
+            </div>
+            <div class="roulette-progress-stats">
+              <div class="roulette-run-metric"><span class="roulette-metric-icon">✓</span><strong id="rouletteClearedStat">0</strong><small>Targets reached</small></div>
+              <div class="roulette-run-metric"><span class="roulette-metric-icon">◎</span><strong id="rouletteSkippedStat">1%</strong><small>Current target</small></div>
+              <div class="roulette-run-metric"><span class="roulette-metric-icon">⚡</span><strong id="rouletteStreakStat">0</strong><small>IDs attempted</small></div>
+              <div class="roulette-run-metric"><span class="roulette-metric-icon">★</span><strong id="rouletteBestStreakStat">0%</strong><small>Best target reached</small></div>
+            </div>
+            <div class="roulette-progress-card">
+              <div class="roulette-progress-title"><strong>THE ROAD TO 100%</strong><span id="rouletteProgressText">0 / 100 targets cleared</span></div>
+              <div class="roulette-progress-track" role="progressbar" id="rouletteProgressTrack" aria-label="Progress to 100 percent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="rouletteProgressFill"></div></div>
+              <p id="rouletteProgressHint">Complete the target percentage to unlock the next level. Restart if you get stuck.</p>
+            </div>
+            <div class="roulette-history-head"><h4>Completed targets <span>· level IDs only</span></h4><span id="rouletteHistoryCount">0 recorded</span></div>
+            <div class="roulette-history" id="rouletteHistory"><p class="roulette-history-empty">Your completed stages appear here as you climb.</p></div>
+          </section>
         </section>
 
         <section class="page" id="page-guidelines">
