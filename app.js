@@ -196,6 +196,25 @@
     renderRanking();renderHome();renderStats();renderRoulette();
   }
   function filtered(){const q=norm($('#searchInput').value);return levels.filter(x=>(currentFilter==='all'||kind(x)===currentFilter)&&(!q||[x.name,x.creator,x.verifier,displayMemberName(x.creator),displayMemberName(x.verifier),x.id,x.difficulty].some(v=>norm(v).includes(q))));}
+  function levelThumbnail(level, klass) {
+    const wrap=el('span',klass+' bbj-level-thumb');
+    const videoId=ytId(level.video);
+    const src=level.thumbnail || (videoId ? `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg` : '');
+    if (src) {
+      const image=el('img','bbj-level-thumb-img');
+      image.src=src;
+      image.alt='';
+      image.loading='lazy';
+      image.decoding='async';
+      image.referrerPolicy='no-referrer';
+      image.onerror=()=>{image.remove();wrap.classList.add('bbj-thumb-fallback');};
+      wrap.append(image);
+    } else wrap.classList.add('bbj-thumb-fallback');
+    const symbol=el('span','bbj-thumb-symbol','◆');
+    symbol.setAttribute('aria-hidden','true');
+    wrap.append(symbol);
+    return wrap;
+  }
   function renderRanking(){
     const visible=filtered();const list=$('#levelList');list.replaceChildren();
     text($('#shownCount'),visible.length+' FOUND');text($('#rangeStat'),fmt(visible.length));
@@ -204,7 +223,7 @@
     visible.forEach(level=>{
       const btn=el('button','level-row'+(level.uid===selectedId?' selected':''));btn.type='button';btn.setAttribute('aria-pressed',String(level.uid===selectedId));
       btn.append(el('span','level-position',rankLabel(level)));
-      const mark=el('span','level-mark');mark.append(el('span','level-mark-inner','◆'));btn.append(mark);
+      btn.append(levelThumbnail(level,'ranking-level-thumb'));
       const info=el('span','level-info');
       info.append(el('strong','level-name',level.name),el('small','level-by','by '+displayMemberName(level.creator)));
       if (level.id) info.append(el('small','level-id','Level ID: '+level.id));
@@ -312,7 +331,7 @@ function renderHome() {
   if(!top.length){ root.append(el('div','home-loading',lastLoad?'No ranked levels found yet.':'Waiting for the public spreadsheet.')); }
   else top.forEach(level=>{
     const button=el('button','home-level-row');button.type='button';
-    button.append(el('span','home-level-rank','#'+level.rank));
+    button.append(el('span','home-level-rank','#'+level.rank),levelThumbnail(level,'home-level-thumb'));
     const info=el('span','home-level-info');info.append(el('strong','',level.name),el('small','',`by ${displayMemberName(level.creator)}`));
     button.append(info,el('span','home-level-verifier','Verified by '+(displayMemberName(level.verifier)||'—')),el('span','home-level-chevron','↗'));
     button.addEventListener('click',()=>openLevel(level));root.append(button);

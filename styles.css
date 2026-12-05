@@ -834,3 +834,14 @@ html:has(#page-roulette:target) #page-roulette {display:block;}
 @keyframes bbj-pig-idle{to{transform:translateY(-7px) rotate(2deg)}}
 @keyframes bbj-pig-boing{0%{transform:scale(1)}45%{transform:scale(1.15,.78) rotate(-8deg)}75%{transform:scale(.85,1.2) rotate(7deg)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.bbj-daily-snow{display:none}.bbj-pixel-pig,.bbj-pig-boing{animation:none!important}}
+
+/* Level previews: automatic YouTube thumbnails or custom THUMBNAIL sheet column */
+.bbj-level-thumb{position:relative;display:block;flex:0 0 auto;overflow:hidden;border:1px solid var(--border-strong);background:linear-gradient(135deg,#073a5e,#1079ae 52%,#12263d);border-radius:5px;isolation:isolate}
+.ranking-level-thumb{width:82px;height:47px}
+.home-level-thumb{width:100px;height:58px}
+.bbj-level-thumb-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:1}
+.bbj-thumb-symbol{position:absolute;inset:0;display:grid;place-items:center;color:#a4e4ff;font-size:22px;opacity:.55}
+.bbj-level-thumb-img+.bbj-thumb-symbol{display:none}
+.bbj-level-thumb:hover .bbj-level-thumb-img{transform:scale(1.05);transition:transform .2s ease}
+@media(max-width:520px){.ranking-level-thumb{width:64px;height:39px}.home-level-thumb{width:70px;height:44px}.level-row{gap:9px}.home-level-row{gap:10px}.home-level-rank{width:38px;font-size:18px}.home-level-verifier{display:none}}
+@media(prefers-reduced-motion:reduce){.bbj-level-thumb-img{transition:none!important}}
