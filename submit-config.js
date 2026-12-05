@@ -1,3 +1,1 @@
-// Paste your deployed Google Apps Script Web App URL between the quotes.
-// Leave blank until the review sheet is ready.
-window.BBJ_SUBMIT_ENDPOINT = '';
+window.BBJ_SUBMIT_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwmEB6LGIJ_1MhYzTyyH1QPhdA0PkSBORhguriFQWPjvGtr-esNYxjCJWoLrWw191kGAQ/exec';
