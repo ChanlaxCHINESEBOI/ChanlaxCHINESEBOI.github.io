@@ -31,7 +31,7 @@
     try { document.documentElement.dataset.theme = localStorage.getItem('bbj-theme') === 'dark' ? 'dark' : 'light'; }
     catch (_) { document.documentElement.dataset.theme = 'light'; }
   </script>
-  <link rel="stylesheet" href="styles.css?v=bbj-submit-1">
+  <link rel="stylesheet" href="styles.css?v=bbj-snowpig-1">
   <script defer src="site-config.js"></script>
   <script defer src="app.js?v=bbj-submit-1"></script>
   <script defer src="submit-config.js?v=bbj-submit-1"></script>
@@ -312,8 +312,9 @@
         </section>
       </div>
     </main>
-    <footer><div class="footer-brand"><strong id="footerName">BOBBYBOJANGLES CHALLENGE LIST</strong> <span id="footerDetails">· Owner: Ch4nlax · Discord: xgj7</span></div><div class="footer-links"><a href="#home" data-footer-page="home">Home</a><a href="#rankings" data-footer-page="rankings">Rankings</a><a href="#guidelines" data-footer-page="guidelines">BBJ Rules</a><a href="#roulette" data-footer-page="roulette">Roulette</a><a href="#submit" data-footer-page="submit">Submit a Challenge</a><a href="#contact" data-footer-page="contact">Contact</a><a id="footerSheet" target="_blank" rel="noopener noreferrer">Spreadsheet ↗</a></div><p>Independent community site. Not affiliated with RobTop Games or Pointercrate.</p></footer>
+    <footer><div class="footer-brand"><button id="bbj-secret-speck" class="bbj-secret-speck" type="button" aria-label="Decorative footer pixel" title="." aria-haspopup="dialog"></button><strong id="footerName">BOBBYBOJANGLES CHALLENGE LIST</strong> <span id="footerDetails">· Owner: Ch4nlax · Discord: xgj7</span></div><div class="footer-links"><a href="#home" data-footer-page="home">Home</a><a href="#rankings" data-footer-page="rankings">Rankings</a><a href="#guidelines" data-footer-page="guidelines">BBJ Rules</a><a href="#roulette" data-footer-page="roulette">Roulette</a><a href="#submit" data-footer-page="submit">Submit a Challenge</a><a href="#contact" data-footer-page="contact">Contact</a><a id="footerSheet" target="_blank" rel="noopener noreferrer">Spreadsheet ↗</a></div><p>Independent community site. Not affiliated with RobTop Games or Pointercrate.</p></footer>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script defer src="snow-pig.js?v=bbj-snowpig-1"></script>
 </body>
 </html>

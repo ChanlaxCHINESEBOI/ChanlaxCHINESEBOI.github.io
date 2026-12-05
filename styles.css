@@ -809,3 +809,28 @@ html:has(#page-roulette:target) #page-roulette {display:block;}
 .submit-honeypot{position:absolute!important;left:-10000px!important;width:1px;height:1px;overflow:hidden}
 @media(max-width:900px){.submit-layout{grid-template-columns:1fr}}
 @media(max-width:570px){.submit-grid{grid-template-columns:1fr}.submit-card{padding:18px}.submit-button{width:100%;max-width:none}}
+
+/* First visit of each local calendar day: non-blocking snow burst */
+.bbj-daily-snow{position:fixed;inset:0;z-index:1000;overflow:hidden;pointer-events:none;contain:layout style;opacity:1;transition:opacity 1s ease}
+.bbj-snow-leaving{opacity:0}
+.bbj-daily-flake{position:absolute;top:-12vh;left:var(--x);font-size:var(--size);line-height:1;color:#e8f9ff;text-shadow:0 0 5px #098fc8,0 1px 2px #0673ac;opacity:0;animation:bbj-daily-fall var(--duration) linear var(--delay) 1 both}
+.bbj-daily-snow-title{position:absolute;top:13%;left:50%;transform:translateX(-50%);padding:10px 18px;border:1px solid #8bd8ff80;border-radius:24px;background:#092c46d9;box-shadow:0 8px 30px #0003;color:#fff;font:800 clamp(11px,2.2vw,17px) 'Space Grotesk',sans-serif;letter-spacing:.12em;white-space:nowrap;animation:bbj-daily-title 3.3s ease both}
+@keyframes bbj-daily-fall{0%{transform:translate3d(0,0,0) rotate(0);opacity:0}12%{opacity:.85}86%{opacity:.8}100%{transform:translate3d(var(--drift),120vh,0) rotate(350deg);opacity:0}}
+@keyframes bbj-daily-title{0%{opacity:0;transform:translate(-50%,-18px) scale(.94)}20%,72%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-12px) scale(.98)}}
+/* Easter egg trigger intentionally looks like a tiny decorative footer pixel */
+.bbj-secret-speck{display:inline-block;vertical-align:middle;appearance:none;cursor:default;width:7px;height:7px;margin-right:10px;padding:0;border:0;border-radius:1px;background:#77a8c4;opacity:.45;box-shadow:2px 2px 0 #12405b}
+.bbj-secret-speck:focus-visible{outline:2px solid #1d99e6;outline-offset:4px}
+.bbj-pig-backdrop{position:fixed;inset:0;z-index:9999;background:#080d1cbd;display:flex;align-items:center;justify-content:center;padding:18px}
+.bbj-pig-dialog{position:relative;max-width:440px;width:100%;text-align:center;background:#172b47;border:3px solid #ff91c3;box-shadow:9px 9px 0 #080d1c,0 0 60px #ff4ea65c;padding:27px 20px 25px;color:#fff;border-radius:10px}
+.bbj-pig-crown{font:800 13px 'Space Grotesk',sans-serif;letter-spacing:.09em;color:#ffd98d}
+.bbj-pixel-pig{display:block;width:min(230px,70%);height:auto;aspect-ratio:27/25;shape-rendering:crispEdges;image-rendering:pixelated;filter:drop-shadow(8px 10px 0 #0c182b);margin:8px auto 12px;transform-origin:center bottom;animation:bbj-pig-idle 1.5s ease-in-out infinite alternate}
+.bbj-pig-dialog h2{font:800 clamp(18px,5vw,26px) 'Space Grotesk',sans-serif;color:#ffb2d4;margin:12px 0}
+.bbj-pig-quote{font:700 13px 'DM Sans',sans-serif;min-height:42px;line-height:1.6}
+.bbj-pig-oink{background:#ff84b8;color:#15223b;border:0;padding:13px 20px;font:800 13px 'Space Grotesk',sans-serif;cursor:pointer;border-radius:6px}
+.bbj-pig-oink:hover{background:#ffc1db}
+.bbj-pig-hint{margin-top:16px;font-size:10px;letter-spacing:.09em;opacity:.6}
+.bbj-pig-close{position:absolute;right:10px;top:8px;background:none;border:0;color:#fff;font-size:19px;cursor:pointer;padding:5px 9px}
+.bbj-pig-boing{animation:bbj-pig-boing .5s ease!important}
+@keyframes bbj-pig-idle{to{transform:translateY(-7px) rotate(2deg)}}
+@keyframes bbj-pig-boing{0%{transform:scale(1)}45%{transform:scale(1.15,.78) rotate(-8deg)}75%{transform:scale(.85,1.2) rotate(7deg)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.bbj-daily-snow{display:none}.bbj-pixel-pig,.bbj-pig-boing{animation:none!important}}
