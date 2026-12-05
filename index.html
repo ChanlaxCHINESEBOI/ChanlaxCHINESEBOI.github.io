@@ -31,14 +31,20 @@
     try { document.documentElement.dataset.theme = localStorage.getItem('bbj-theme') === 'dark' ? 'dark' : 'light'; }
     catch (_) { document.documentElement.dataset.theme = 'light'; }
   </script>
-  <link rel="stylesheet" href="styles.css?v=progressive-20261205">
+  <link rel="stylesheet" href="styles.css?v=bbj-winter-aredl-20261205">
   <script defer src="site-config.js"></script>
-  <script defer src="app.js?v=progressive-20261205"></script>
+  <script defer src="app.js?v=bbj-winter-aredl-20261205"></script>
 </head>
 <body>
   <div class="edge-band edge-band-left" aria-hidden="true"></div>
   <div class="edge-band edge-band-right" aria-hidden="true"></div>
   <div class="site-shell">
+    <div class="holiday-banner" aria-label="Christmas edition">
+      <span aria-hidden="true">❄</span>
+      <strong>BOBBYBOJANGLES · WINTER EDITION</strong>
+      <span class="holiday-banner-note">A LITTLE EXTRA SNOW FOR THE LIST</span>
+      <span aria-hidden="true">✦</span>
+    </div>
     <header class="topbar">
       <a class="brand" href="#home" aria-label="BobbyBoJangles Challenge List home">
         <img class="brand-image" src="site-logo.png" alt="BobbyBoJangles logo" width="36" height="36">
@@ -95,7 +101,7 @@
         <p>Welcome to the BobbyBoJangles Challenge List — a community-made ranking of Geometry Dash challenges, all capped at <strong>30 seconds</strong>. Browse the hardest entries, explore member statistics, and read the BBJ rules.</p>
       </div>
       <div class="home-owner">
-        <img src="owner-avatar.jpg" width="75" height="75" alt="Owner profile picture for Ch4nlax" loading="lazy">
+        <img src="owner-avatar.jpg?v=bbj-winter-20261205" width="75" height="75" alt="Owner profile picture for Ch4nlax" loading="lazy">
         <div><span>LIST OWNER</span><strong id="homeOwner">Ch4nlax</strong><small>Discord: <span id="homeDiscord">xgj7</span></small></div>
         <button class="home-owner-link" type="button" data-page-link="contact">Contact →</button>
       </div>
@@ -107,7 +113,7 @@
       <div class="home-roulette-copy">
         <span class="home-roulette-kicker">PROGRESSIVE MODE · 1% TO 100%</span>
         <h2>Challenge Roulette <span aria-hidden="true">✦</span></h2>
-        <p>Start at <strong>1%</strong>, then unlock a fresh ID at <strong>2%, 3%, and beyond</strong>. Only IDs appear — never names.</p>
+        <p>Start at <strong>1%</strong>, enter your actual result, then get a new ID with a target <strong>one percent higher</strong>. Only IDs appear — never names.</p>
       </div>
       <a class="home-roulette-link" href="#roulette" data-page-link="roulette">PLAY ROULETTE <span aria-hidden="true">↗</span></a>
     </div>
@@ -136,8 +142,8 @@
           <div class="section-intro roulette-heading">
             <div>
               <div class="section-kicker">BBJ ARCADE / PROGRESSIVE MODE</div>
-              <h2>Roulette <span class="roulette-v2-label">3.0 ✦</span></h2>
-              <p>Reach <strong>1%</strong> on the first ID, then <strong>2%</strong> on a new ID, and keep climbing to <strong>100%</strong>. Can't reach the target? Restart at 1%.</p>
+              <h2>Roulette <span class="roulette-v2-label">3.2 ✦</span></h2>
+              <p>Get a random level ID, enter your <strong>actual percentage</strong> and press <strong>Done</strong>. The next ID requires <strong>one percent more</strong> than your result. If you miss the target, keep trying or restart from 1%.</p>
             </div>
             <span class="roulette-live-chip"><span class="roulette-live-dot"></span> LIVE FROM THE BBJ SHEET</span>
           </div>
@@ -145,17 +151,17 @@
           <div class="roulette-progressive-banner" aria-label="Progressive roulette rules">
             <div><span class="roulette-guide-number">01</span><strong>GET YOUR ID</strong><small>Only the level ID is shown.</small></div>
             <span class="roulette-guide-arrow" aria-hidden="true">→</span>
-            <div><span class="roulette-guide-number">02</span><strong>REACH YOUR %</strong><small>1% → 2% → 3% → … → 100%</small></div>
+            <div><span class="roulette-guide-number">02</span><strong>REPORT YOUR %</strong><small>Type your actual percentage.</small></div>
             <span class="roulette-guide-arrow" aria-hidden="true">→</span>
-            <div><span class="roulette-guide-number">03</span><strong>LEVEL UP</strong><small>A new ID unlocks each step.</small></div>
+            <div><span class="roulette-guide-number">03</span><strong>LEVEL UP</strong><small>New ID · your result + 1%.</small></div>
           </div>
 
           <div class="roulette-shell">
             <div class="roulette-hero-card">
               <div class="roulette-orb" aria-hidden="true"></div>
               <div class="roulette-label">THE PROGRESSIVE CHALLENGE MACHINE</div>
-              <h3>One percent higher.</h3>
-              <p>Start at 1%. Each time you reach your target in Geometry Dash, confirm it to reveal a new level ID and raise the target by 1%.</p>
+              <h3>Beat the target. Go higher.</h3>
+              <p>Start with a target of 1%. Got further than expected? Enter that exact number. Got 18%? Your next ID requires 19%. No need to stop at the minimum.</p>
               <div class="roulette-controls">
                 <label class="roulette-select-wrap" for="roulettePool">
                   <span>CHOOSE YOUR POOL</span>
@@ -183,9 +189,9 @@
                 <span class="roulette-chip roulette-chip-muted" id="rouletteSpinCount">STAGE 01 / 100</span>
               </div>
               <div class="roulette-target-block">
-                <span class="roulette-target-eyebrow">PERCENT YOU MUST REACH</span>
+                <span class="roulette-target-eyebrow">AT LEAST</span>
                 <strong class="roulette-target-value" id="rouletteTargetDisplay">1<span>%</span></strong>
-                <span class="roulette-target-caption" id="rouletteTargetCaption">Reach 1% to advance.</span>
+                <span class="roulette-target-caption" id="rouletteTargetCaption">Enter your real result below. The next target = your result + 1%.</span>
               </div>
               <div class="roulette-id-wrap">
                 <div class="roulette-id-label">YOUR LEVEL ID · NAME HIDDEN</div>
@@ -193,9 +199,19 @@
                 <div class="roulette-id-sub" id="rouletteRankDisplay">Press Start to receive a random level ID.</div>
               </div>
               <div class="roulette-reveal-bar" aria-hidden="true"><div class="roulette-reveal-fill" id="rouletteRevealFill"></div></div>
+              <div class="roulette-report-box roulette-report-aredl" aria-label="Enter your best Geometry Dash percentage">
+                <label for="rouletteAchievedInput">YOUR RESULT <span class="roulette-inline-goal">· AT LEAST <strong id="rouletteGoalInline">1%</strong></span></label>
+                <div class="roulette-report-row">
+                  <div class="roulette-report-input-wrap">
+                    <input type="number" id="rouletteAchievedInput" min="0" max="100" step="1" inputmode="numeric" placeholder="Your %" disabled aria-describedby="roulettePercentFeedback">
+                    <span aria-hidden="true">%</span>
+                  </div>
+                  <button type="button" class="roulette-action roulette-action-clear roulette-done-button" id="rouletteClearBtn" disabled><span id="rouletteClearLabel">DONE</span> <span aria-hidden="true">→</span></button>
+                </div>
+                <p id="roulettePercentFeedback" class="roulette-percent-feedback" role="status" aria-live="polite">Enter the percentage you actually got, not just the minimum.</p>
+              </div>
               <div class="roulette-outcome" aria-label="Progressive run actions">
-                <button type="button" class="roulette-action roulette-action-clear" id="rouletteClearBtn" disabled><span>✓</span> <span id="rouletteClearLabel">I REACHED 1%</span></button>
-                <button type="button" class="roulette-action roulette-action-skip" id="rouletteSkipBtn"><span>↻</span> RESTART AT 1%</button>
+                <button type="button" class="roulette-action roulette-action-skip" id="rouletteSkipBtn"><span>↻</span> CAN'T REACH IT? RESTART AT 1%</button>
               </div>
               <div class="roulette-foot">
                 <div class="roulette-foot-stat"><strong id="rouletteAvailableCount">0</strong><small>IDs in this pool</small></div>
@@ -214,14 +230,14 @@
               <div class="roulette-run-metric"><span class="roulette-metric-icon">✓</span><strong id="rouletteClearedStat">0</strong><small>Targets reached</small></div>
               <div class="roulette-run-metric"><span class="roulette-metric-icon">◎</span><strong id="rouletteSkippedStat">1%</strong><small>Current target</small></div>
               <div class="roulette-run-metric"><span class="roulette-metric-icon">⚡</span><strong id="rouletteStreakStat">0</strong><small>IDs attempted</small></div>
-              <div class="roulette-run-metric"><span class="roulette-metric-icon">★</span><strong id="rouletteBestStreakStat">0%</strong><small>Best target reached</small></div>
+              <div class="roulette-run-metric"><span class="roulette-metric-icon">★</span><strong id="rouletteBestStreakStat">0%</strong><small>Best achieved %</small></div>
             </div>
             <div class="roulette-progress-card">
-              <div class="roulette-progress-title"><strong>THE ROAD TO 100%</strong><span id="rouletteProgressText">0 / 100 targets cleared</span></div>
+              <div class="roulette-progress-title"><strong>THE ROAD TO 100%</strong><span id="rouletteProgressText">Highest: 0% · 0 IDs passed</span></div>
               <div class="roulette-progress-track" role="progressbar" id="rouletteProgressTrack" aria-label="Progress to 100 percent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="rouletteProgressFill"></div></div>
-              <p id="rouletteProgressHint">Complete the target percentage to unlock the next level. Restart if you get stuck.</p>
+              <p id="rouletteProgressHint">Submit the percentage you actually reached. Your next target will be your result + 1%.</p>
             </div>
-            <div class="roulette-history-head"><h4>Completed targets <span>· level IDs only</span></h4><span id="rouletteHistoryCount">0 recorded</span></div>
+            <div class="roulette-history-head"><h4>Completed attempts <span>· level IDs only</span></h4><span id="rouletteHistoryCount">0 recorded</span></div>
             <div class="roulette-history" id="rouletteHistory"><p class="roulette-history-empty">Your completed stages appear here as you climb.</p></div>
           </section>
         </section>
@@ -245,7 +261,7 @@
         <section class="page" id="page-contact">
           <div class="section-intro"><div><div class="section-kicker">GET IN TOUCH</div><h2>Contact the list owner</h2><p>Questions about placements, rules or the challenge rankings?</p></div></div>
           <div class="contact-panel">
-            <img class="contact-avatar" src="owner-avatar.jpg" width="100" height="100" alt="Owner profile picture for Ch4nlax">
+            <img class="contact-avatar" src="owner-avatar.jpg?v=bbj-winter-20261205" width="100" height="100" alt="Owner profile picture for Ch4nlax">
             <div class="contact-body">
               <span class="section-kicker">OWNER</span>
               <h3 id="contactOwner">Ch4nlax</h3>

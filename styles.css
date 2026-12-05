@@ -697,3 +697,89 @@ html:has(#page-roulette:target) #page-roulette {display:block;}
   .roulette-action {font-size:10px;}
 }
 @media(prefers-reduced-motion:reduce){.roulette-target-block{animation:none;}}
+
+
+/* Progressive Roulette 3.1 — actual percentage reporting */
+.roulette-report-box {
+  position:relative; z-index:2; display:flex; flex-direction:column; gap:10px;
+  margin-top:18px; padding:16px; border-radius:10px;
+  background:var(--panel-alt); border:1px solid var(--border-strong);
+}
+.roulette-report-box label {
+  color:var(--heading); font-size:11px; font-weight:900; letter-spacing:.10em;
+}
+.roulette-report-input-wrap {position:relative; max-width:100%;}
+.roulette-report-input-wrap input {
+  display:block; width:100%; box-sizing:border-box;
+  min-height:56px; border:1px solid var(--border-strong); border-radius:8px;
+  background:var(--panel);color:var(--heading); padding:10px 52px 10px 15px;
+  font:800 30px 'Space Grotesk',sans-serif; outline:none;
+}
+.roulette-report-input-wrap input:focus {border-color:var(--accent);box-shadow:0 0 0 3px rgba(8,127,189,.16);}
+.roulette-report-input-wrap input:disabled {opacity:.55;cursor:not-allowed;}
+.roulette-report-input-wrap > span {
+  position:absolute;right:16px;top:50%;transform:translateY(-50%);
+  font:800 23px 'Space Grotesk',sans-serif;color:var(--accent-text);pointer-events:none;
+}
+.roulette-percent-feedback {margin:0;color:var(--muted);font-size:11px;line-height:1.5;min-height:16px;}
+.roulette-percent-feedback.is-warning {color:#d77819;font-weight:800;}
+.roulette-history-result {white-space:normal;line-height:1.4;}
+@media(max-width:560px) {
+  .roulette-report-box{padding:12px;}
+  .roulette-report-input-wrap input{min-height:51px;font-size:26px;}
+}
+
+
+/* BBJ Christmas edition — gentle motion, no blocked clicks or text. */
+.holiday-banner {display:none;}
+.holiday-mode .holiday-banner {
+  display:flex;align-items:center;justify-content:center;gap:11px;
+  min-height:30px;padding:5px 16px;text-align:center;
+  color:#effffd;background:linear-gradient(95deg,#0e5368,#0b7d80 48%,#116d99);
+  border-bottom:2px solid #d4494c;letter-spacing:.11em;font:800 10px 'DM Sans',sans-serif;
+}
+.holiday-banner > span:first-child {color:#d9f5ff;font-size:16px;line-height:1;}
+.holiday-banner > span:last-child {color:#ffde9f;font-size:15px;line-height:1;}
+.holiday-banner-note {opacity:.82;font-weight:600;letter-spacing:.09em;font-size:9px;}
+.holiday-mode .brand-image {border:2px solid #d65657;box-shadow:0 0 0 2px rgba(46,170,133,.15);}
+.holiday-mode .hero {background:radial-gradient(ellipse 54% 85% at 96% 12%, rgba(29,166,128,.10),transparent 80%), var(--surface);}
+.holiday-mode .hero::after {
+  content:'✦  ❄  ✧';position:absolute;right:24px;top:15px;
+  font-size:19px;letter-spacing:13px;color:#1fa486;opacity:.3;
+  pointer-events:none;user-select:none;
+}
+.holiday-mode .stats-strip {border-bottom:2px solid rgba(30,153,132,.35);}
+.holiday-mode .section-kicker::before {color:#1eaf86;}
+.holiday-mode .home-roulette-feature {border-color:rgba(28,139,111,.45);}
+.holiday-snow {
+  position:fixed;inset:0;z-index:20;overflow:hidden;pointer-events:none;user-select:none;
+  -webkit-mask-image:linear-gradient(90deg,black,transparent 24%,transparent 76%,black);
+  mask-image:linear-gradient(90deg,black,transparent 24%,transparent 76%,black);
+}
+.holiday-snowflake {position:absolute;left:var(--x);top:-4vh;line-height:1;font-size:var(--size);
+  color:#d3f3ff;text-shadow:0 0 4px rgba(8,100,148,.26);opacity:.27;
+  animation:bbjHolidaySnow var(--duration) linear var(--delay) infinite;
+}
+@keyframes bbjHolidaySnow {from{transform:translate3d(0,-6vh,0) rotate(0deg);opacity:0;}
+  12%{opacity:.27;}85%{opacity:.27;}
+  to{transform:translate3d(var(--drift),108vh,0) rotate(180deg);opacity:0;}}
+/* The AREDL-style percentage entry is placed directly beside a simple Done button. */
+.roulette-report-aredl {padding:20px;background:var(--panel-alt);border:1px solid var(--border-strong);}
+.roulette-report-aredl label {display:block;color:var(--heading);font-size:12px;font-weight:900;letter-spacing:.07em;}
+.roulette-inline-goal {color:var(--accent-text);font-weight:800;}
+.roulette-report-row {display:flex;align-items:stretch;gap:12px;margin-top:10px;}
+.roulette-report-row .roulette-report-input-wrap {flex:1;min-width:0;}
+.roulette-report-row .roulette-report-input-wrap input {height:56px;width:100%;font-size:27px;border-radius:8px;}
+.roulette-done-button {min-width:125px;height:56px;border-radius:9px;background:linear-gradient(130deg,#f78d1e,#e96c13);color:white;box-shadow:0 4px 12px rgba(223,112,17,.16);font-size:15px;letter-spacing:0;}
+.roulette-done-button:hover:not(:disabled) {background:linear-gradient(130deg,#ffa13d,#f18120);}
+.roulette-done-button span {font-size:15px;}
+.roulette-report-aredl .roulette-percent-feedback {min-height:18px;}
+.roulette-outcome {margin-top:10px;}
+.roulette-outcome .roulette-action-skip {width:100%;}
+@media(max-width:700px){
+  .holiday-mode .holiday-banner {gap:7px;padding:6px 8px;letter-spacing:.035em;font-size:9px;}
+  .holiday-banner-note {display:none;}
+  .holiday-snow {opacity:.45;-webkit-mask-image:linear-gradient(90deg,black,transparent 13%,transparent 87%,black);mask-image:linear-gradient(90deg,black,transparent 13%,transparent 87%,black);}
+}
+@media(max-width:410px){.roulette-report-row {gap:8px;}.roulette-done-button{min-width:98px;}.roulette-report-aredl{padding:13px;}}
+@media(prefers-reduced-motion:reduce){.holiday-snowflake{display:none!important;}.roulette-done-button{transition:none;}}
