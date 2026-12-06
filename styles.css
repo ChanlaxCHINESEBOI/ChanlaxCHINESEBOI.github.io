@@ -845,3 +845,9 @@ html:has(#page-roulette:target) #page-roulette {display:block;}
 .bbj-level-thumb:hover .bbj-level-thumb-img{transform:scale(1.05);transition:transform .2s ease}
 @media(max-width:520px){.ranking-level-thumb{width:64px;height:39px}.home-level-thumb{width:70px;height:44px}.level-row{gap:9px}.home-level-row{gap:10px}.home-level-rank{width:38px;font-size:18px}.home-level-verifier{display:none}}
 @media(prefers-reduced-motion:reduce){.bbj-level-thumb-img{transition:none!important}}
+
+/* Hide the no-video message when a thumbnail is displayed */
+.video-showcase:has(.cover-image) .no-video-text,
+.video-showcase:has(.cover-image) .no-video-icon {
+  display: none !important;
+}
