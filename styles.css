@@ -851,3 +851,27 @@ html:has(#page-roulette:target) #page-roulette {display:block;}
 .video-showcase:has(.cover-image) .no-video-icon {
   display: none !important;
 }
+
+/* BBJ thumbnail cleanup */
+.video-showcase {
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+.video-showcase .cover-image {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+  z-index: 5 !important;
+}
+
+.video-showcase:has(.cover-image) .no-video-text,
+.video-showcase:has(.cover-image) .no-video-icon,
+.video-showcase:has(.cover-image) .video-texture {
+  display: none !important;
+}
