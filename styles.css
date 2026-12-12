@@ -892,3 +892,36 @@ html:has(#page-roulette:target) #page-roulette {display:block;}
 #page-rankings .list-toolbar .segment:focus-visible{outline-offset:-3px}
 #page-rankings .list-toolbar [hidden]{display:none!important}
 @media(max-width:480px){#page-rankings .list-toolbar .segment{font-size:13px;padding:10px 3px;min-height:40px}}
+
+/* Pointercrate-style MAIN WEBSITE navigation, separate from ranking filters. */
+.topbar > .top-nav {
+  display:grid; grid-template-columns:repeat(7,minmax(0,1fr));
+  order:3; flex:0 0 100%; width:100%; max-width:none; min-width:0;
+  height:auto; min-height:0; margin:9px 0 18px; padding:0;
+  gap:0; align-items:stretch; justify-content:stretch;
+  overflow:visible; background:var(--panel);
+  border:1px dashed var(--border-strong); border-radius:0;
+  box-shadow:0 3px 12px rgba(0,0,0,.045);
+}
+.topbar > .top-nav > .nav-link {
+  display:flex; align-items:center; justify-content:center; flex:initial;
+  width:100%; min-width:0; height:auto; min-height:44px; margin:0;
+  padding:10px 5px; gap:0; position:relative;
+  font:700 15px/1.25 'DM Sans',Arial,sans-serif;
+  text-align:center; white-space:normal; overflow-wrap:normal;
+  text-decoration:none; text-shadow:none!important;
+  color:var(--ink)!important; background:transparent;
+  border:0!important; border-radius:0!important; box-shadow:none!important;
+  transform:none!important; transition:background .15s,color .15s;
+}
+.topbar > .top-nav > .nav-link::before,
+.topbar > .top-nav > .nav-link::after { content:none!important; display:none!important; }
+.topbar > .top-nav > .nav-link.active {background:var(--panel-alt);color:var(--heading)!important;}
+.topbar > .top-nav > .nav-link:hover {background:var(--panel-hover);color:var(--accent-text)!important;}
+.topbar > .top-nav > .nav-link:focus-visible {outline-offset:-3px;}
+@media(max-width:720px){
+  .topbar > .top-nav {grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0 12px;}
+  .topbar > .top-nav > .nav-link {font-size:13px;min-height:40px;padding:9px 4px;}
+  .topbar > .top-nav > .nav-link:last-child {grid-column:1/-1;}
+}
+@media(prefers-reduced-motion:reduce){.topbar > .top-nav > .nav-link{transition:none;}}
