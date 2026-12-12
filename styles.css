@@ -858,21 +858,27 @@ html:has(#page-roulette:target) #page-roulette {display:block;}
 .video-showcase>.video-texture,.video-showcase>.no-video-icon{display:none!important}
 @media(max-width:520px){.ranking-level-thumb{width:82px;height:auto}}
 
-/* Full-size ranked challenge cards; detail opens only after selecting a card. */
-.ranking-layout{display:block!important;min-height:0!important;border:0!important;background:transparent!important}
-.ranking-sidebar{width:100%!important;max-height:none!important;border-right:0!important;background:transparent!important}
-.level-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;padding:20px 0!important;overflow:visible!important;min-height:0!important}
-.level-row{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;padding:0!important;border:1px solid var(--border)!important;border-radius:8px!important;overflow:hidden!important;background:var(--panel)!important;box-shadow:0 5px 22px #00000018;cursor:pointer}
-.level-row:hover{transform:translateY(-2px);border-color:var(--accent)!important;box-shadow:0 8px 26px #00000026}
-.level-row.selected::before{display:none!important}
-.level-row .ranking-level-thumb{order:0!important;width:100%!important;height:auto!important;aspect-ratio:16/9!important;border:0!important;border-radius:0!important;flex:none!important}
-.level-row .bbj-level-thumb-img{object-fit:cover!important}
-.level-row .level-position{order:1!important;width:auto!important;flex:none!important;padding:13px 17px 0!important;font-size:15px!important}
-.level-row .level-info{order:2!important;padding:2px 17px 17px!important;min-width:0!important;width:100%!important}
-.level-row .level-name{font-size:clamp(17px,2vw,22px)!important;white-space:normal!important;line-height:1.3!important}
-.level-row .level-by,.level-row .level-id{font-size:12px!important;margin-top:5px!important}
-.level-row .level-chevron{display:none!important}
-.detail-panel{margin-top:20px!important;border:1px solid var(--border)!important;border-radius:8px!important;padding:24px!important}
-.detail-panel[hidden]{display:none!important}
-@media(max-width:680px){.level-list{grid-template-columns:1fr!important;gap:17px!important}.level-row .level-name{font-size:20px!important}}
-@media(prefers-reduced-motion:reduce){.level-row:hover{transform:none!important}}
+
+/* Pointercrate-style horizontal ranking rows, based on the supplied reference. */
+#page-rankings .ranking-layout{display:block;min-height:0;border:0;background:transparent;max-width:840px;margin:0 auto}
+#page-rankings .list-toolbar{max-width:840px;margin:0 auto}
+#page-rankings .ranking-sidebar{width:100%;max-height:none;border:0;background:transparent}
+#page-rankings .search-wrap{margin:15px 0 12px}
+#page-rankings .sidebar-heading{padding:4px 0 0}
+#page-rankings .level-list{display:flex;flex-direction:column;gap:29px;padding:22px 0;overflow:visible;min-height:0}
+#page-rankings .level-row{display:flex;flex-direction:row;align-items:center;gap:16px;padding:20px;width:100%;min-height:158px;border:1px dashed var(--border-strong);border-radius:0;box-shadow:0 5px 18px rgba(0,0,0,.045);background:var(--panel);text-align:left;transition:background .15s,border-color .15s}
+#page-rankings .level-row:hover{background:var(--panel-hover);border-color:var(--accent)}
+#page-rankings .level-row .ranking-level-thumb{width:206px;height:auto;aspect-ratio:16/9;flex:0 0 206px;border:0;border-radius:0;box-shadow:none}
+#page-rankings .level-row .bbj-level-thumb-img{object-fit:cover;transform:none;transition:none}
+#page-rankings .level-row .level-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding:0}
+#page-rankings .level-row .level-name{font:700 24px/1.25 'DM Sans',Arial,sans-serif;white-space:normal;overflow-wrap:anywhere;color:var(--heading);margin:0}
+#page-rankings .level-row .level-by{font-size:16px;font-weight:700;color:var(--ink);white-space:normal;line-height:1.35;margin:0}
+#page-rankings .level-row .level-id{font-size:13px;font-weight:400;color:var(--muted);margin:0}
+#page-rankings .sidebar-bottom{display:none}
+#page-rankings .detail-panel{padding:24px;max-width:840px;margin:18px auto 0;border:1px solid var(--border);background:var(--panel);scroll-margin-top:15px}
+#page-rankings .detail-panel[hidden],#page-rankings .ranking-sidebar[hidden],#page-rankings .list-toolbar[hidden]{display:none!important}
+#page-rankings .video-showcase{width:100%;aspect-ratio:16/9;min-height:0;max-height:none}
+.bbj-back-button{display:inline-flex;align-items:center;background:var(--panel-alt);border:1px solid var(--border);padding:10px 15px;color:var(--accent-text);font-weight:700;margin-bottom:20px;border-radius:4px}
+.bbj-back-button:hover{background:var(--accent-light)}
+.bbj-watch-link{display:inline-block;margin-top:9px;color:var(--accent-text);font-size:12px;font-weight:700;text-decoration:underline}
+@media(max-width:600px){#page-rankings .level-list{gap:16px;padding:16px 0}#page-rankings .level-row{min-height:0;gap:12px;padding:12px}#page-rankings .level-row .ranking-level-thumb{width:38%;flex:0 0 38%;height:auto}#page-rankings .level-row .level-name{font-size:17px}#page-rankings .level-row .level-by{font-size:12px}#page-rankings .level-row .level-id{font-size:11px}#page-rankings .detail-panel{padding:15px}}

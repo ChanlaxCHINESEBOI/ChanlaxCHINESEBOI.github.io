@@ -31,9 +31,9 @@
     try { document.documentElement.dataset.theme = localStorage.getItem('bbj-theme') === 'dark' ? 'dark' : 'light'; }
     catch (_) { document.documentElement.dataset.theme = 'light'; }
   </script>
-  <link rel="stylesheet" href="styles.css?v=bbj-full-cards-5">
+  <link rel="stylesheet" href="styles.css?v=bbj-horizontal-list-6">
   <script defer src="site-config.js"></script>
-  <script defer src="app.js?v=bbj-full-cards-5"></script>
+  <script defer src="app.js?v=bbj-horizontal-list-6"></script>
   <script defer src="submit-config.js?v=bbj-submit-1"></script>
   <script defer src="submit.js?v=bbj-submit-1"></script>
 </head>
@@ -133,7 +133,7 @@
           <div class="list-toolbar"><div class="segmented" role="group" aria-label="Ranking category"><button class="segment active" data-filter="main">Main list <span id="mainCount">0</span></button><button class="segment" data-filter="extended">Extended <span id="extendedCount">0</span></button><button class="segment" data-filter="legacy">Legacy <span id="legacyCount">0</span></button><button class="segment" data-filter="all">All <span id="allCount">0</span></button></div><div class="toolbar-label">HARDEST FIRST <span class="sort-glyph">↓</span></div></div>
           <div class="ranking-layout" id="rankingLayout">
             <aside class="ranking-sidebar" aria-label="Challenge list"><div class="search-wrap"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 5 5"/></svg><input type="search" id="searchInput" placeholder="Search a level or creator" aria-label="Search challenges" autocomplete="off"></div><div class="sidebar-heading"><span>RANK / CHALLENGE</span><span id="shownCount">0 FOUND</span></div><div class="level-list" id="levelList" aria-live="polite"></div><div class="sidebar-bottom" id="sidebarBottom">Select any challenge to see details <span>◆</span></div></aside>
-            <section class="detail-panel" id="detailPanel" aria-label="Selected challenge details"></section>
+            <section class="detail-panel" id="detailPanel" hidden aria-label="Selected challenge details"></section>
           </div>
         </section>
 

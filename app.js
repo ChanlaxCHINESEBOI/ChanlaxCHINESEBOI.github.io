@@ -216,25 +216,43 @@
     return wrap;
   }
   let bbjDetailOpened = false;
+  let bbjListScroll = 0;
+  function showRankedLevel(level){
+    if(!bbjDetailOpened)bbjListScroll=window.scrollY;
+    selectedId=level.uid;bbjDetailOpened=true;renderRanking();
+    $('#detailPanel').scrollIntoView({block:'start',behavior:'instant'});
+    const back=$('#bbjBackToRankings');if(back)back.focus({preventScroll:true});
+  }
+  function closeRankedLevel(){
+    const last=selectedId;bbjDetailOpened=false;renderRanking();
+    const url=new URL(location.href);url.searchParams.delete('challenge');history.replaceState(null,'',url.href);
+    const row=$$('.level-row').find(b=>b.dataset.uid===last);if(row)row.focus({preventScroll:true});
+    window.scrollTo({top:bbjListScroll,behavior:'instant'});
+  }
   function renderRanking(){
-    const visible=filtered();const list=$('#levelList');list.replaceChildren();
+    const visible=filtered(),list=$('#levelList'),panel=$('#detailPanel'),sidebar=$('.ranking-sidebar');
+    const selected=levels.find(x=>x.uid===selectedId);
+    if(bbjDetailOpened&&!selected)bbjDetailOpened=false;
+    sidebar.hidden=bbjDetailOpened;panel.hidden=!bbjDetailOpened;
+    const toolbar=$('#page-rankings .list-toolbar');if(toolbar)toolbar.hidden=bbjDetailOpened;
     text($('#shownCount'),visible.length+' FOUND');text($('#rangeStat'),fmt(visible.length));
-    if(!visible.length){const empty=el('div','list-empty');empty.append(el('span','empty-mark','◇'),el('strong','',levels.length?'No challenges found':'No rankings available yet'),el('p','',levels.length?'Try a different search or list section.':'The public spreadsheet could not be read. Use Refresh or check the spreadsheet viewing permissions.'));list.append(empty);renderDetail(null);return;}
-    if(!visible.some(x=>x.uid===selectedId))selectedId=visible[0].uid;
+    if(bbjDetailOpened){
+      // Avoid interrupting a playing video during automatic sheet refresh.
+      if(panel.dataset.levelUid!==selected.uid){renderDetail(selected);panel.dataset.levelUid=selected.uid;}
+      return;
+    }
+    panel.replaceChildren();delete panel.dataset.levelUid;list.replaceChildren();
+    if(!visible.length){const empty=el('div','list-empty');empty.append(el('span','empty-mark','◇'),el('strong','',levels.length?'No challenges found':'No rankings available yet'),el('p','',levels.length?'Try a different search or list section.':'The public spreadsheet could not be read. Use Refresh or check the spreadsheet viewing permissions.'));list.append(empty);return;}
     visible.forEach(level=>{
-      const btn=el('button','level-row'+(level.uid===selectedId?' selected':''));btn.type='button';btn.setAttribute('aria-pressed',String(level.uid===selectedId));
-      btn.append(el('span','level-position',rankLabel(level)));
+      const btn=el('button','level-row');btn.type='button';btn.dataset.uid=level.uid;
+      btn.setAttribute('aria-label',rankLabel(level)+' '+level.name+' — view challenge details');
       btn.append(levelThumbnail(level,'ranking-level-thumb'));
       const info=el('span','level-info');
-      info.append(el('strong','level-name',level.name),el('small','level-by','by '+displayMemberName(level.creator)));
-      if (level.id) info.append(el('small','level-id','Level ID: '+level.id));
-      btn.append(info,el('span','level-chevron','›'));
-      btn.addEventListener('click',()=>{selectedId=level.uid;bbjDetailOpened=true;renderRanking();document.getElementById('detailPanel').scrollIntoView({behavior:'smooth',block:'start'});});list.append(btn);
+      info.append(el('strong','level-name',rankLabel(level)+' – '+level.name),el('small','level-by','published by '+displayMemberName(level.creator)));
+      if(level.id)info.append(el('small','level-id','Level ID: '+level.id));
+      btn.append(info);
+      btn.addEventListener('click',()=>showRankedLevel(level));list.append(btn);
     });
-    const detailPanel=document.getElementById('detailPanel');
-    detailPanel.hidden=!bbjDetailOpened;
-    if(bbjDetailOpened)renderDetail(visible.find(x=>x.uid===selectedId));
-    else detailPanel.replaceChildren();
   }
   function detailMeta(label,value){const item=el('div','info-item');item.append(el('div','info-label',label),el('div','info-value',value||'Not listed'));return item;}
   function playButton(level){
@@ -244,6 +262,7 @@
   }
   function renderDetail(level){const root=$('#detailPanel');root.replaceChildren();
     if(!level){const empty=el('div','detail-empty');empty.append(el('span','detail-empty-shape','◇'),el('h3','','Nothing to show yet'),el('p','','Try another list category or search.'));root.append(empty);return;}
+    const back=el('button','bbj-back-button','← Back to rankings');back.id='bbjBackToRankings';back.type='button';back.addEventListener('click',closeRankedLevel);root.append(back);
     const header=el('div','detail-header');const crumb=el('div','detail-crumb');crumb.append(el('span','','CHALLENGE DETAILS'),el('span','crumb-dot','/'),el('span','crumb-highlight',rankLabel(level)));header.append(crumb);
     const actions=el('div','detail-actions');const share=el('button','small-icon-button');share.title='Copy link to this challenge';share.setAttribute('aria-label','Copy challenge link');share.textContent='↗';share.addEventListener('click',async()=>{const link=new URL(location.href);link.searchParams.set('challenge',level.name);try{await navigator.clipboard.writeText(link.href);toast('Challenge link copied.');}catch{toast('Challenge: '+level.name);}});actions.append(share);header.append(actions);root.append(header);
     const marquee=el('div','detail-titlebox');const pill=el('span','rank-pill',`${rankLabel(level)} · ${kind(level).toUpperCase()} LIST`);marquee.append(pill,el('h3','detail-title',level.name));
@@ -282,6 +301,7 @@
       cover.append(el('div','no-video-text','NO VIDEO OR THUMBNAIL AVAILABLE'));
     }
     root.append(cover);
+    if(videoId){const watch=el('a','bbj-watch-link','Watch on YouTube ↗');watch.href=level.video;watch.target='_blank';watch.rel='noopener noreferrer';root.append(watch);}
     const properties=el('div','detail-properties');properties.append(detailMeta('VERIFIED BY',displayMemberName(level.verifier)),detailMeta('DIFFICULTY',level.difficulty||'Challenge'),detailMeta('LEVEL ID',level.id||'Not listed'));
     if(level.id){const val=properties.lastElementChild.querySelector('.info-value');const a=el('a','inline-link',level.id+' ↗');a.href=`https://gdbrowser.com/${level.id}`;a.target='_blank';a.rel='noopener noreferrer';val.replaceChildren(a);}
     root.append(properties);
@@ -382,8 +402,7 @@ function openLevel(level) {
   currentFilter='all';
   $$('.segment').forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'));
   $('#searchInput').value='';
-  selectedId=level.uid;navigate('rankings');renderRanking();
-  if(window.innerWidth<780)$('#detailPanel').scrollIntoView({behavior:'smooth',block:'start'});
+  navigate('rankings');showRankedLevel(level);
 }
 function renderStats() {
   const root=$('#statsContent');root.replaceChildren();
@@ -645,7 +664,7 @@ function renderStats() {
     // Restart directly at 1% with another ID (not the previous one where possible).
     spinRoulette();
   }
-  function navigate(page){if(!['home','rankings','stats','roulette','guidelines','submit','contact'].includes(page))page='home';activePage=page;$$('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));$$('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));history.replaceState(null,'','#'+page);if(window.scrollY>200)$('#page-'+page).scrollIntoView({behavior:'smooth',block:'start'});}
+  function navigate(page){if(page==='rankings'&&bbjDetailOpened){bbjDetailOpened=false;renderRanking();}if(!['home','rankings','stats','roulette','guidelines','submit','contact'].includes(page))page='home';activePage=page;$$('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));$$('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));history.replaceState(null,'','#'+page);if(window.scrollY>200)$('#page-'+page).scrollIntoView({behavior:'smooth',block:'start'});}
   // Choice is saved on the device. Light is the default for the Pointercrate-style layout.
   function initTheme(){
     const button=$('#themeToggle'), label=$('#themeLabel'), icon=$('#themeIcon');
@@ -699,7 +718,7 @@ function renderStats() {
       const page=(location.hash||'').slice(1);
       if(['home','rankings','stats','roulette','guidelines','submit','contact'].includes(page))navigate(page);
     });
-    $$('.segment').forEach(x=>x.addEventListener('click',()=>{currentFilter=x.dataset.filter;$$('.segment').forEach(b=>b.classList.toggle('active',b===x));renderRanking();}));
+    $$('.segment').forEach(x=>x.addEventListener('click',()=>{bbjDetailOpened=false;currentFilter=x.dataset.filter;$$('.segment').forEach(b=>b.classList.toggle('active',b===x));renderRanking();}));
     $('#searchInput').addEventListener('input',renderRanking);
     $('#refreshBtn').addEventListener('click',()=>refresh());
     $('#copyDiscordBtn').addEventListener('click',async()=>{
@@ -741,7 +760,7 @@ function renderStats() {
     const initial=(location.hash||'').replace('#','');if(['home','rankings','stats','roulette','guidelines','submit','contact'].includes(initial))navigate(initial);
     refresh({quiet:true}).then(()=>{
       const wanted=new URLSearchParams(location.search).get('challenge');
-      if(wanted){const found=levels.find(x=>norm(x.name)===norm(wanted));if(found){currentFilter='all';$$('.segment').forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'));selectedId=found.uid;renderRanking();}}
+      if(wanted){const found=levels.find(x=>norm(x.name)===norm(wanted));if(found){currentFilter='all';$$('.segment').forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'));navigate('rankings');showRankedLevel(found);}}
     });
     if(C.automaticRefreshMinutes>0)setInterval(()=>refresh({quiet:true}),Math.max(1,C.automaticRefreshMinutes)*60*1000);
   }
