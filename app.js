@@ -215,6 +215,7 @@
     wrap.append(symbol);
     return wrap;
   }
+  let bbjDetailOpened = false;
   function renderRanking(){
     const visible=filtered();const list=$('#levelList');list.replaceChildren();
     text($('#shownCount'),visible.length+' FOUND');text($('#rangeStat'),fmt(visible.length));
@@ -228,9 +229,12 @@
       info.append(el('strong','level-name',level.name),el('small','level-by','by '+displayMemberName(level.creator)));
       if (level.id) info.append(el('small','level-id','Level ID: '+level.id));
       btn.append(info,el('span','level-chevron','›'));
-      btn.addEventListener('click',()=>{selectedId=level.uid;renderRanking();if(window.innerWidth<820)document.getElementById('detailPanel').scrollIntoView({behavior:'smooth',block:'start'});});list.append(btn);
+      btn.addEventListener('click',()=>{selectedId=level.uid;bbjDetailOpened=true;renderRanking();document.getElementById('detailPanel').scrollIntoView({behavior:'smooth',block:'start'});});list.append(btn);
     });
-    renderDetail(visible.find(x=>x.uid===selectedId));
+    const detailPanel=document.getElementById('detailPanel');
+    detailPanel.hidden=!bbjDetailOpened;
+    if(bbjDetailOpened)renderDetail(visible.find(x=>x.uid===selectedId));
+    else detailPanel.replaceChildren();
   }
   function detailMeta(label,value){const item=el('div','info-item');item.append(el('div','info-label',label),el('div','info-value',value||'Not listed'));return item;}
   function playButton(level){
