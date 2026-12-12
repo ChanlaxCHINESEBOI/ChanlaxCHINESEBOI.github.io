@@ -247,11 +247,36 @@
     by.append(document.createTextNode('Created by '),el('strong','',displayMemberName(level.creator)));
     if (level.id) by.append(el('span','title-level-id',' · Level ID: '+level.id));
     marquee.append(by);root.append(marquee);
-    const cover=el('div','video-showcase');const id=ytId(level.video);const imgUrl=level.thumbnail || (id?`https://i.ytimg.com/vi/${id}/hqdefault.jpg`:'');
-    if(imgUrl){const img=el('img','cover-image');img.src=imgUrl;img.alt='Challenge video thumbnail';img.loading='lazy';img.onerror=()=>{img.remove();cover.classList.add('abstract-cover');};cover.append(img);}else cover.classList.add('abstract-cover');
-    const texture=el('div','video-texture');texture.append(el('div','cover-decoration'),el('div','cover-cross','✧'));cover.append(texture);
-    const play=playButton(level);if(play)cover.append(play);else if(level.video){const external=el('a','external-video','OPEN VERIFICATION VIDEO ↗');external.href=level.video;external.target='_blank';external.rel='noopener noreferrer';cover.append(external);}else {cover.append(el('div','no-video-icon','▷'),el('div','no-video-text','NO VIDEO ADDED YET'));}
-    if(level.video){const watch=el('a','watch-overlay','WATCH VERIFICATION ↗');watch.href=level.video;watch.target='_blank';watch.rel='noopener noreferrer';cover.append(watch);}
+    const cover=el('div','video-showcase');
+    const videoId=ytId(level.video);
+    // Detail view: show the video player if there is a YouTube verification.
+    if(videoId){
+      const frame=el('iframe','video-iframe');
+      frame.src=`https://www.youtube-nocookie.com/embed/${videoId}?rel=0`;
+      frame.title='Verification video for '+level.name;
+      frame.loading='lazy';
+      frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      frame.referrerPolicy='strict-origin-when-cross-origin';
+      frame.allowFullscreen=true;
+      cover.append(frame);
+    }else if(level.video){
+      // Other video providers: show a working external video link.
+      if(level.thumbnail){
+        const img=el('img','cover-image');img.src=level.thumbnail;img.alt=level.name+' thumbnail';
+        img.loading='lazy';cover.append(img);
+      }
+      const external=el('a','external-video','OPEN VERIFICATION VIDEO ↗');
+      external.href=level.video;external.target='_blank';external.rel='noopener noreferrer';
+      cover.append(external);
+    }else if(level.thumbnail){
+      const img=el('img','cover-image');img.src=level.thumbnail;
+      img.alt=level.name+' thumbnail';img.loading='lazy';
+      img.onerror=()=>{img.remove();cover.classList.add('abstract-cover');};
+      cover.append(img);
+    }else{
+      cover.classList.add('abstract-cover');
+      cover.append(el('div','no-video-text','NO VIDEO OR THUMBNAIL AVAILABLE'));
+    }
     root.append(cover);
     const properties=el('div','detail-properties');properties.append(detailMeta('VERIFIED BY',displayMemberName(level.verifier)),detailMeta('DIFFICULTY',level.difficulty||'Challenge'),detailMeta('LEVEL ID',level.id||'Not listed'));
     if(level.id){const val=properties.lastElementChild.querySelector('.info-value');const a=el('a','inline-link',level.id+' ↗');a.href=`https://gdbrowser.com/${level.id}`;a.target='_blank';a.rel='noopener noreferrer';val.replaceChildren(a);}
