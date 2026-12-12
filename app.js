@@ -195,6 +195,10 @@
     ['main','extended','legacy','all'].forEach(k=>text($('#'+k+'Count'),levels.filter(x=>k==='all'||kind(x)===k).length));
     renderRanking();renderHome();renderStats();renderRoulette();
   }
+  function setRankingFilter(filter){
+    currentFilter=filter;
+    $$('.segment').forEach(button=>{const active=button.dataset.filter===filter;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
+  }
   function filtered(){const q=norm($('#searchInput').value);return levels.filter(x=>(currentFilter==='all'||kind(x)===currentFilter)&&(!q||[x.name,x.creator,x.verifier,displayMemberName(x.creator),displayMemberName(x.verifier),x.id,x.difficulty].some(v=>norm(v).includes(q))));}
   function levelThumbnail(level, klass) {
     const wrap=el('span',klass+' bbj-level-thumb');
@@ -399,8 +403,7 @@ function renderHome() {
   });
 }
 function openLevel(level) {
-  currentFilter='all';
-  $$('.segment').forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'));
+  setRankingFilter(kind(level));
   $('#searchInput').value='';
   navigate('rankings');showRankedLevel(level);
 }
@@ -718,7 +721,7 @@ function renderStats() {
       const page=(location.hash||'').slice(1);
       if(['home','rankings','stats','roulette','guidelines','submit','contact'].includes(page))navigate(page);
     });
-    $$('.segment').forEach(x=>x.addEventListener('click',()=>{bbjDetailOpened=false;currentFilter=x.dataset.filter;$$('.segment').forEach(b=>b.classList.toggle('active',b===x));renderRanking();}));
+    $$('.segment').forEach(x=>x.addEventListener('click',()=>{bbjDetailOpened=false;setRankingFilter(x.dataset.filter);renderRanking();}));
     $('#searchInput').addEventListener('input',renderRanking);
     $('#refreshBtn').addEventListener('click',()=>refresh());
     $('#copyDiscordBtn').addEventListener('click',async()=>{
@@ -760,7 +763,7 @@ function renderStats() {
     const initial=(location.hash||'').replace('#','');if(['home','rankings','stats','roulette','guidelines','submit','contact'].includes(initial))navigate(initial);
     refresh({quiet:true}).then(()=>{
       const wanted=new URLSearchParams(location.search).get('challenge');
-      if(wanted){const found=levels.find(x=>norm(x.name)===norm(wanted));if(found){currentFilter='all';$$('.segment').forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'));navigate('rankings');showRankedLevel(found);}}
+      if(wanted){const found=levels.find(x=>norm(x.name)===norm(wanted));if(found){setRankingFilter(kind(found));navigate('rankings');showRankedLevel(found);}}
     });
     if(C.automaticRefreshMinutes>0)setInterval(()=>refresh({quiet:true}),Math.max(1,C.automaticRefreshMinutes)*60*1000);
   }
