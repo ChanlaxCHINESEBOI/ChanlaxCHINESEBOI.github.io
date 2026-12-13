@@ -364,6 +364,7 @@ function memberAvatar(person,klass='member-avatar') {
   const picture=user===norm(C.ownerName) ? 'owner-avatar.jpg?v=bbj-winter-20261205'
     : user==='mrrasclat' ? 'mr-rasclat-pfp.png'
     : user==='krystianlolol' ? 'krystianlolol-pfp.png'
+    : user==='k159' ? 'k159-pfp.webp'
     : '';
   if(picture){
     const img=el('img',klass);
