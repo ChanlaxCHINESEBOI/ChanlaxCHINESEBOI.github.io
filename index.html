@@ -37,11 +37,26 @@
   <script defer src="submit-config.js?v=bbj-submit-1"></script>
   <script defer src="submit.js?v=bbj-submit-1"></script>
   <style>
-    .ranking-caret {margin-left:5px;border:5px solid transparent;border-bottom:0;border-top-color:currentColor}
-    [popovertarget="rankingMenu"]:has(+ :popover-open) .ranking-caret {transform:rotate(180deg)}
-    #rankingMenu {position:fixed;inset:auto;margin:0;padding:0;border:0;background:#242c39;color:#f1f5fb;box-shadow:0 6px 14px #0003}
-    #upcomingLink {display:block;width:100%;padding:13px 16px;text-align:left;font:700 15px/1.3 'DM Sans',Arial,sans-serif;color:inherit;background:transparent;border:0;cursor:pointer}
-    #upcomingLink:is(:hover,:focus-visible){background:#354155;outline-offset:-3px}
+    .topbar > .top-nav {grid-template-columns:repeat(6,minmax(0,1fr))}
+    .topbar > .top-nav > .nav-link:last-child {grid-column:auto}
+    .topbar > .top-nav > .rankings-nav {padding:0}
+    .rankings-nav:has(.active, :popover-open) {background:var(--panel-alt)!important;color:var(--heading)!important}
+    .rankings-nav button {font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+    .rankings-nav button:focus-visible {outline-offset:-3px}
+    #rankingsTab {width:100%;align-self:stretch;padding:0 20px 0 4px}
+    #rankingToggle {position:absolute;right:0;top:0;height:100%;width:max(28px,calc(50% - 34px));display:flex;align-items:center;padding:0 0 0 5px}
+    #rankingToggle::before {content:"";border:5px solid transparent;border-bottom:0;border-top-color:currentColor}
+    #rankingToggle[aria-expanded="true"]::before {transform:rotate(180deg)}
+    #rankingMenu {position:fixed;inset:auto;margin:0;padding:0;border:1px dashed var(--border-strong);background:var(--panel);color:var(--ink);box-shadow:0 3px 12px rgba(0,0,0,.045)}
+    #rankingMenu button {display:block;width:100%;padding:12px;text-align:left;font:700 15px/1.25 'DM Sans',Arial,sans-serif;white-space:nowrap}
+    #rankingMenu button + button {border-top:1px dashed var(--border-strong)}
+    #rankingMenu .active {background:var(--panel-alt);color:var(--heading)}
+    #rankingMenu button:is(:hover,:focus-visible) {background:var(--panel-hover);color:var(--accent-text)}
+    @media(max-width:720px){
+      .topbar > .top-nav {grid-template-columns:repeat(3,minmax(0,1fr))}
+      #rankingMenu button {font-size:13px}
+      #rankingToggle {width:max(24px,calc(50% - 27px))}
+    }
   </style>
 </head>
 <body>
@@ -61,12 +76,15 @@
       </a>
       <nav class="top-nav" aria-label="Website pages">
         <button class="nav-link active" data-page="home">Home</button>
-        <button class="nav-link" data-page="rankings" popovertarget="rankingMenu">Rankings<span class="ranking-caret" aria-hidden="true"></span></button>
-        <div id="rankingMenu" popover>
-          <button type="button" id="upcomingLink">Upcoming Levels</button>
+        <div class="nav-link rankings-nav">
+          <button type="button" id="rankingsTab" data-page="rankings">Rankings</button>
+          <button type="button" id="rankingToggle" popovertarget="rankingMenu" aria-label="Rankings submenu" aria-controls="rankingMenu" aria-expanded="false"></button>
+          <div id="rankingMenu" popover>
+            <button type="button" id="upcomingLink">Upcoming Levels</button>
+            <button type="button" data-page="roulette">Roulette</button>
+          </div>
         </div>
         <button class="nav-link" data-page="stats">Stats Viewer</button>
-        <a class="nav-link nav-link-roulette" href="#roulette" data-page="roulette">Roulette</a>
         <button class="nav-link" data-page="guidelines">BBJ Rules</button>
         <button class="nav-link" data-page="submit">Submit a Challenge</button>
         <button class="nav-link" data-page="contact">Contact</button>
@@ -326,6 +344,58 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script defer src="snow-pig.js?v=bbj-snowpig-1"></script>
+  <script>
+    (() => {
+      const group = document.querySelector('.rankings-nav');
+      const tab = document.getElementById('rankingsTab');
+      const toggle = document.getElementById('rankingToggle');
+      const menu = document.getElementById('rankingMenu');
+      const open = () => menu.matches(':popover-open');
+      let closeTimer;
+      function show() {
+        clearTimeout(closeTimer);
+        if (!open()) menu.showPopover();
+      }
+      function close() {
+        clearTimeout(closeTimer);
+        if (open()) menu.hidePopover();
+      }
+      // The existing app positions the popover and handles page navigation.
+      group.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse') show();
+      });
+      group.addEventListener('pointerleave', event => {
+        if (event.pointerType === 'mouse' && !menu.contains(document.activeElement))
+          closeTimer = setTimeout(close, 160);
+      });
+      menu.addEventListener('pointerenter', () => clearTimeout(closeTimer));
+      menu.addEventListener('toggle', () => toggle.setAttribute('aria-expanded', String(open())));
+      group.addEventListener('keydown', event => {
+        if (event.key === 'ArrowDown' && !menu.contains(event.target)) {
+          event.preventDefault();
+          show();
+          menu.querySelector('button').focus();
+        } else if (event.key === 'Escape' && open()) {
+          event.preventDefault();
+          close();
+          toggle.focus();
+        }
+      });
+      document.addEventListener('focusin', event => {
+        if (!group.contains(event.target)) close();
+      });
+      tab.addEventListener('click', () => {
+        close();
+        const main = document.querySelector('#page-rankings [data-filter="main"]');
+        if (main && !main.classList.contains('active')) {
+          document.getElementById('searchInput').value = '';
+          main.click();
+        }
+      });
+      menu.querySelector('[data-page="roulette"]').addEventListener('click', close);
+    })();
+  </script>
 </body>
 </html>
+
 
