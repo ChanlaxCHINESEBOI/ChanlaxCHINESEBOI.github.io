@@ -5,7 +5,6 @@
   const SHEET_URL = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(C.sheetId)}/edit#gid=${encodeURIComponent(C.sheetGid)}`;
   let upcoming = [], levels = [], currentFilter = 'main', selectedId = null, activePage = 'home', isDemo = false, lastLoad = null, loadTimer = null;
   let selectedMember = 'Ch4nlax', memberSort = 'verified', memberQuery = '', memberLevelSort = 'rank';
-  let rouletteBusy = false, rouletteTimer = null;
   const ROULETTE_KEY = 'bbj-roulette-progressive-v3';
   const ROULETTE_DEFAULT = () => ({version:4,pool:'main',noRepeat:true,target:1,completed:0,highest:0,best:0,used:[],history:[],spins:0,currentId:null,currentPool:null,lastId:null,finished:false});
   let rouletteRun = loadRouletteRun();
@@ -519,7 +518,6 @@ function renderStats() {
   }
   function saveRouletteRun(){try{localStorage.setItem(ROULETTE_KEY,JSON.stringify(rouletteRun));}catch(_){}}
   function rouletteLevels(pool){return levels.filter(level=>level.id && (pool==='all' || kind(level)===pool));}
-  function roulettePoolTitle(pool){return ({main:'MAIN LIST',extended:'EXTENDED',legacy:'LEGACY',all:'ALL CHALLENGES'})[pool]||'MAIN LIST';}
   function rouletteGetCurrent(){return rouletteRun.currentId ? levels.find(l=>l.id===rouletteRun.currentId)||null : null;}
   function rouletteInitControls(){ $('#roulettePool').value=rouletteRun.pool; $('#rouletteNoRepeat').checked=rouletteRun.noRepeat; }
   function rouletteCandidates(pool){
@@ -540,95 +538,51 @@ function renderStats() {
     return eligible;
   }
   function renderRoulette(){
-    const pool=rouletteRun.pool;
-    const poolLevels=rouletteLevels(pool);
+    const run=rouletteRun;
+    const count=rouletteLevels(run.pool).length;
     const current=rouletteGetCurrent();
-    const pending=!!current && !rouletteBusy && !rouletteRun.finished;
-    const finished=rouletteRun.finished;
-    const target=rouletteRun.target;
-    text($('#roulettePoolLabel'),roulettePoolTitle(pool));
-    text($('#rouletteSpinCount'),finished?'RUN COMPLETE':`STEP ${rouletteRun.completed+1} · GOAL ${target}%`);
-    $('#rouletteTargetDisplay').replaceChildren(document.createTextNode(String(target)),el('span','','%'));
-    text($('#rouletteTargetCaption'),finished?'100% achieved. Run complete!':`Reach at least ${target}%. Your next target is your actual result + 1%.`);
-    text($('#rouletteGoalInline'),target+'%');
-    text($('#rouletteAvailableCount'),fmt(poolLevels.length));
-    text($('#rouletteLastType'),rouletteRun.noRepeat?'FRESH FIRST':'REPEATS ON');
-    text($('#rouletteRankType'),target+'%');
-    text($('#rouletteClearedStat'),fmt(rouletteRun.completed));
-    text($('#rouletteSkippedStat'),target+'%');
-    text($('#rouletteStreakStat'),fmt(rouletteRun.spins));
-    text($('#rouletteBestStreakStat'),rouletteRun.best+'%');
-    text($('#rouletteProgressText'),`Highest: ${rouletteRun.highest}% · ${rouletteRun.completed} IDs passed`);
-    const progress=$('#rouletteProgressTrack');progress.setAttribute('aria-valuenow',String(rouletteRun.highest));
-    $('#rouletteProgressFill').style.width=rouletteRun.highest+'%';
-    text($('#rouletteProgressHint'),finished?'100% ACHIEVED! Run complete. Restart whenever you want.':`Goal: ${target}%. Enter the exact percentage you managed. If it meets the goal, the next level needs your result + 1%.`);
-    const spin=$('#rouletteSpinBtn'),copy=$('#rouletteCopyBtn'),clear=$('#rouletteClearBtn');
-    spin.disabled=rouletteBusy || pending || finished || !poolLevels.length;
-    text(spin,rouletteBusy?'✦ ROLLING NEXT ID…':finished?'★ RUN COMPLETE':pending?`◎ TARGET ${target}% ACTIVE`:`✦ START ${target}% RUN`);
-    copy.disabled=!pending;
+    const pending=!!current && !run.finished;
+    const ready=!pending && !run.finished;
+    const spin=$('#rouletteSpinBtn');
+    spin.hidden=!ready || !count;
+    spin.disabled=!ready || !count;
+    text(spin,run.completed?'Next level':'Start');
+    $('#rouletteResetBtn').hidden=!(run.spins || run.finished);
+    text($('#rouletteTargetDisplay'),run.target+'%');
+    text($('#rouletteIdDisplay'),pending?current.id:'—');
+    $('#rouletteCopyBtn').hidden=!pending;
+    $('#gd-report').hidden=!pending;
     const input=$('#rouletteAchievedInput');
     input.disabled=!pending;
-    const report=Number(input.value);
-    const valid=input.value.trim()!=='' && Number.isInteger(report) && report>=0 && report<=100;
-    clear.disabled=!pending || !valid;
-    text($('#rouletteClearLabel'),'DONE');
-    $('#roulettePool').disabled=rouletteBusy;
-    $('#rouletteNoRepeat').disabled=rouletteBusy;
-    $('#rouletteResetBtn').disabled=rouletteBusy;
-    $('#rouletteSkipBtn').disabled=rouletteBusy || !poolLevels.length;
-    text($('#rouletteControlMessage'),!poolLevels.length?'No IDs have loaded in this pool yet.':rouletteBusy?'Rolling the next ID…':finished?'100% reached — run complete!':pending?`Target: at least ${target}%. Type what you actually reached, then press Done.`:`Ready to begin at ${target}%.`);
-    const display=$('#rouletteIdDisplay'),desc=$('#rouletteRankDisplay'),fill=$('#rouletteRevealFill');
-    if(!rouletteBusy){
-      text(display,pending?current.id:finished?'★':'—');
-      text(desc,pending?`ID only. Goal: ${target}%. Report the percentage you actually achieved.`:finished?'100% reached! Restart to begin again.':'Start to reveal a new level ID.');
-      fill.style.width=(pending||finished)?'100%':'0%';
-    }
-    const history=$('#rouletteHistory');history.replaceChildren();
-    text($('#rouletteHistoryCount'),`${rouletteRun.history.length} completed`);
-    if(!rouletteRun.history.length)history.append(el('p','roulette-history-empty','Your completed targets will appear here, with IDs only.'));
-    for(const item of rouletteRun.history.slice().reverse().slice(0,10)){
-      const row=el('div','roulette-history-row');
-      row.append(el('span','roulette-history-result success',item.percent>item.target?`✓ ${item.percent}% (needed ${item.target}%)`:`✓ ${item.percent}% REACHED`));
-      row.append(el('strong','roulette-history-id','ID '+item.id));
+    $('#rouletteClearBtn').disabled=!pending || !input.value.trim() || !input.validity.valid;
+    text($('#gd-status'),run.finished?'Run complete! You reached 100%.':
+      !count?'No level IDs available in this list.':'');
+    text($('#gd-stats'),run.completed+' passed · '+run.spins+' attempted · Best '+run.best+'%');
+    $('#gd-log').hidden=!run.history.length;
+    const history=$('#rouletteHistory');
+    history.replaceChildren();
+    for(const item of run.history.slice(-10).reverse()){
+      const row=el('tr');
+      for(const value of [item.id,item.target+'%',item.percent+'%'])row.append(el('td','',value));
       history.append(row);
     }
   }
   function spinRoulette(){
-    if(rouletteBusy || rouletteRun.finished || rouletteGetCurrent())return;
-    const pool=rouletteRun.pool;
-    const candidates=rouletteCandidates(pool);
-    if(!candidates.length){renderRoulette();toast('No level IDs available in this pool yet.');return;}
-    rouletteBusy=true;
-    clearInterval(rouletteTimer);
+    if(rouletteRun.finished || rouletteGetCurrent())return;
+    const candidates=rouletteCandidates(rouletteRun.pool);
+    if(!candidates.length){renderRoulette();return;}
+    const next=candidates[Math.floor(Math.random()*candidates.length)];
+    rouletteRun.currentId=next.id;
+    rouletteRun.currentPool=rouletteRun.pool;
+    rouletteRun.lastId=next.id;
+    if(rouletteRun.noRepeat && !rouletteRun.used.includes(next.id))rouletteRun.used.push(next.id);
+    rouletteRun.spins++;
+    saveRouletteRun();
     renderRoulette();
-    const display=$('#rouletteIdDisplay'),desc=$('#rouletteRankDisplay'),fill=$('#rouletteRevealFill');
-    text(display,'••••••••');text(desc,`RANDOMIZING THE ${rouletteRun.target}% STAGE…`);
-    fill.style.width='8%';
-    const start=Date.now();
-    const reduced=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const duration=reduced?170:1050;
-    rouletteTimer=setInterval(()=>{
-      const temp=candidates[Math.floor(Math.random()*candidates.length)];
-      text(display,temp.id);
-      text(desc,`LOCKING IN AN ID FOR ${rouletteRun.target}%…`);
-      fill.style.width=Math.min(96,8+(Date.now()-start)/duration*88)+'%';
-      if(Date.now()-start<duration)return;
-      clearInterval(rouletteTimer);rouletteTimer=null;
-      const next=candidates[Math.floor(Math.random()*candidates.length)];
-      rouletteRun.currentId=next.id;
-      rouletteRun.currentPool=pool;
-      rouletteRun.lastId=next.id;
-      if(rouletteRun.noRepeat && !rouletteRun.used.includes(next.id))rouletteRun.used.push(next.id);
-      rouletteRun.spins++;
-      rouletteBusy=false;
-      saveRouletteRun();
-      const card=$('#rouletteResultCard');card.classList.remove('roulette-flash');void card.offsetWidth;card.classList.add('roulette-flash');
-      renderRoulette();
-    },reduced?40:65);
   }
   function completeRouletteTarget(){
     const current=rouletteGetCurrent();
-    if(!current || rouletteBusy || rouletteRun.finished)return;
+    if(!current || rouletteRun.finished)return;
     const input=$('#rouletteAchievedInput');
     const raw=input.value.trim();
     const actual=Number(raw);
@@ -643,7 +597,6 @@ function renderStats() {
     if(actual<needed){
       feedback.classList.add('is-warning');
       text(feedback,`You reached ${actual}%, but need ${needed}%. Try the same ID again or restart at 1%.`);
-      toast(`Got ${actual}% — goal is ${needed}%. Keep trying or restart.`);
       return;
     }
     rouletteRun.completed++;
@@ -655,27 +608,24 @@ function renderStats() {
     rouletteRun.currentPool=null;
     input.value='';
     feedback.classList.remove('is-warning');
-    text(feedback,'Enter the percentage you actually got, not just the minimum.');
+    text(feedback,'');
     if(actual===100){
       rouletteRun.target=100;
       rouletteRun.finished=true;
       saveRouletteRun();renderRoulette();
-      toast('100% reached! Progressive Roulette completed!');
       return;
     }
     rouletteRun.target=actual+1;
-    saveRouletteRun();renderRoulette();
-    toast(`${actual}% achieved! Next goal: ${rouletteRun.target}% on a new ID.`);
+    saveRouletteRun();
     spinRoulette();
   }
   function resetRouletteInput(){
     const input=$('#rouletteAchievedInput'), feedback=$('#roulettePercentFeedback');
     input.value='';
     feedback.classList.remove('is-warning');
-    text(feedback,'Enter the percentage you actually got, not just the minimum.');
+    text(feedback,'');
   }
   function resetRoulette(){
-    if(rouletteBusy)return;
     if((rouletteRun.currentId || rouletteRun.completed>0 || rouletteRun.finished) && !confirm('Restart this run from 1%? Your current run progress will reset and a new ID will be rolled.'))return;
     const {pool,noRepeat,best,lastId,currentId}=rouletteRun;
     rouletteRun={...ROULETTE_DEFAULT(),pool,noRepeat,best,lastId:currentId||lastId};
@@ -786,14 +736,13 @@ function renderStats() {
       const input=$('#rouletteAchievedInput');
       const value=Number(input.value);
       const valid=input.value.trim()!=='' && Number.isInteger(value) && value>=0 && value<=100;
-      $('#rouletteClearBtn').disabled=rouletteBusy || !rouletteGetCurrent() || rouletteRun.finished || !valid;
+      $('#rouletteClearBtn').disabled=!rouletteGetCurrent() || rouletteRun.finished || !valid;
       $('#roulettePercentFeedback').classList.remove('is-warning');
-      text($('#roulettePercentFeedback'),valid ? (value>=rouletteRun.target ? (value===100 ? '100% means the whole roulette is complete!' : `Next ID will require ${value+1}%.`) : `Need at least ${rouletteRun.target}% to advance. You can keep trying.`) : 'Enter a whole percentage between 0 and 100.');
+      text($('#roulettePercentFeedback'),valid ? (value>=rouletteRun.target ? (value===100 ? '100% completes the run.' : `Next target is ${value+1}%.`) : `Need at least ${rouletteRun.target}% to advance. You can keep trying.`) : 'Enter a whole percentage between 0 and 100.');
     });
     $('#rouletteAchievedInput').addEventListener('keydown',event=>{
       if(event.key==='Enter'){event.preventDefault();completeRouletteTarget();}
     });
-    $('#rouletteSkipBtn').addEventListener('click',resetRoulette);
     $('#rouletteResetBtn').addEventListener('click',resetRoulette);
     $('#rouletteCopyBtn').addEventListener('click',async()=>{
       const current=rouletteGetCurrent();

@@ -33,7 +33,7 @@
   </script>
   <link rel="stylesheet" href="styles.css?v=bbj-main-nav-8">
   <script defer src="site-config.js?v=upcoming-1"></script>
-  <script defer src="app.js?v=upcoming-1"></script>
+  <script defer src="app.js?v=simple-run-1"></script>
   <script defer src="submit-config.js?v=bbj-submit-1"></script>
   <script defer src="submit.js?v=bbj-submit-1"></script>
   <style>
@@ -57,6 +57,46 @@
       #rankingMenu button {font-size:13px}
       #rankingToggle {width:max(24px,calc(50% - 27px))}
     }
+  
+    #page-roulette [hidden] {display:none!important}
+    .gd-run {max-width:610px;margin:0 auto 32px;color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
+    .gd-run h2 {font:700 26px/1.2 'Space Grotesk',sans-serif;color:var(--heading);margin:0 0 7px}
+    .gd-run p {margin:0;color:var(--muted);line-height:1.55}
+    .gd-box {margin-top:19px;border:1px dashed var(--border-strong);background:var(--panel)}
+    .gd-options,.gd-bottom,.gd-id,.gd-entry,.gd-readout,.gd-options label {display:flex;align-items:center;gap:10px}
+    .gd-options,.gd-bottom,.gd-readout {justify-content:space-between;flex-wrap:wrap}
+    .gd-options,.gd-bottom {padding:12px 18px;background:var(--panel-alt);font-size:13px}
+    .gd-options {border-bottom:1px dashed var(--border-strong)}
+    .gd-options label {cursor:pointer;gap:7px}
+    .gd-options input {accent-color:var(--accent);margin:0;width:16px;height:16px}
+    .gd-run select,.gd-entry input {color:var(--ink);background:var(--input);border:1px solid var(--border-strong);font:inherit;padding:8px;border-radius:2px}
+    .gd-body {padding:22px}
+    .gd-readout {font-size:13px;color:var(--muted);margin-bottom:18px;gap:16px}
+    .gd-readout strong {display:block;color:var(--heading);font-size:clamp(20px,4vw,26px);line-height:1.5;overflow-wrap:anywhere}
+    .gd-readout > div:last-child {text-align:right}
+    #rouletteTargetDisplay {color:var(--accent-text)}
+    .gd-run button {background:none;border:0;color:var(--accent-text);font:inherit;font-weight:700;padding:6px 0}
+    .gd-run button:hover {text-decoration:underline}
+    .gd-run .gd-primary {background:var(--accent);color:white;border-radius:2px;min-height:40px;padding:8px 22px;font-size:15px}
+    .gd-run .gd-primary:hover {background:var(--accent-hover);text-decoration:none}
+    .gd-run button:disabled {opacity:.55;cursor:default}
+    #rouletteSpinBtn {width:100%}
+    .gd-entry {margin-top:6px}
+    .gd-entry input {min-width:0;flex:1;font-size:16px;height:40px}
+    .gd-body p:not(:empty) {margin-top:10px;font-size:13px}
+    .gd-body .is-warning {color:var(--warn-text)}
+    .gd-bottom {border-top:1px dashed var(--border-strong);color:var(--muted)}
+    .gd-run summary {padding:15px 0;cursor:pointer;font-weight:700}
+    .gd-run table {width:100%;font-size:13px;border-collapse:collapse}
+    .gd-run :is(th,td) {padding:8px;text-align:right;border-bottom:1px solid var(--border)}
+    .gd-run :is(th,td):first-child {text-align:left}
+    @media(max-width:500px){
+      .gd-options select {width:100%;font-size:16px}
+      .gd-options,.gd-bottom,.gd-body {padding:14px}
+      .gd-readout {gap:8px}
+      .gd-id {flex-wrap:wrap;gap:6px}
+    }
+    :root[data-theme="dark"] .gd-run .gd-primary {color:#091a27}
   </style>
 </head>
 <body>
@@ -169,108 +209,47 @@
 
 
 
-        <section class="page roulette-page" id="page-roulette">
-          <div class="section-intro roulette-heading">
-            <div>
-              <div class="section-kicker">BBJ ARCADE / PROGRESSIVE MODE</div>
-              <h2>Roulette <span class="roulette-v2-label">3.2 ✦</span></h2>
-              <p>Get a random level ID, enter your <strong>actual percentage</strong> and press <strong>Done</strong>. The next ID requires <strong>one percent more</strong> than your result. If you miss the target, keep trying or restart from 1%.</p>
-            </div>
-            <span class="roulette-live-chip"><span class="roulette-live-dot"></span> LIVE FROM THE BBJ SHEET</span>
-          </div>
-
-          <div class="roulette-progressive-banner" aria-label="Progressive roulette rules">
-            <div><span class="roulette-guide-number">01</span><strong>GET YOUR ID</strong><small>Only the level ID is shown.</small></div>
-            <span class="roulette-guide-arrow" aria-hidden="true">→</span>
-            <div><span class="roulette-guide-number">02</span><strong>REPORT YOUR %</strong><small>Type your actual percentage.</small></div>
-            <span class="roulette-guide-arrow" aria-hidden="true">→</span>
-            <div><span class="roulette-guide-number">03</span><strong>LEVEL UP</strong><small>New ID · your result + 1%.</small></div>
-          </div>
-
-          <div class="roulette-shell">
-            <div class="roulette-hero-card">
-              <div class="roulette-orb" aria-hidden="true"></div>
-              <div class="roulette-label">THE PROGRESSIVE CHALLENGE MACHINE</div>
-              <h3>Beat the target. Go higher.</h3>
-              <p>Start with a target of 1%. Got further than expected? Enter that exact number. Got 18%? Your next ID requires 19%. No need to stop at the minimum.</p>
-              <div class="roulette-controls">
-                <label class="roulette-select-wrap" for="roulettePool">
-                  <span>CHOOSE YOUR POOL</span>
-                  <select id="roulettePool">
-                    <option value="main">Main List (#1–50)</option>
-                    <option value="extended">Extended (#51–75)</option>
-                    <option value="legacy">Legacy (#76+)</option>
-                    <option value="all">All Challenges</option>
-                  </select>
-                </label>
-                <label class="roulette-toggle" for="rouletteNoRepeat">
-                  <input id="rouletteNoRepeat" type="checkbox" checked>
-                  <span class="roulette-switch" aria-hidden="true"></span>
-                  <span><strong>Fresh IDs first</strong><small>Use every ID before the pool cycles again. Avoid back-to-back repeats.</small></span>
-                </label>
-                <button class="button button-primary roulette-spin" id="rouletteSpinBtn" type="button">✦ START 1% RUN</button>
-                <button class="button button-outline roulette-copy" id="rouletteCopyBtn" type="button" disabled>Copy level ID</button>
-                <div class="roulette-control-message" id="rouletteControlMessage" role="status" aria-live="polite">Your run starts at 1%. You only advance by reaching the target.</div>
+        <section class="page" id="page-roulette">
+          <div class="gd-run">
+            <h2>Roulette</h2>
+            <p>Start at 1%. Each new level’s target is one percentage point above your last result.</p>
+            <div class="gd-box">
+              <div class="gd-options">
+                <select id="roulettePool" aria-label="Challenge list">
+                  <option value="main">Main List (#1–50)</option>
+                  <option value="extended">Extended (#51–75)</option>
+                  <option value="legacy">Legacy (#76+)</option>
+                  <option value="all">All challenges</option>
+                </select>
+                <label><input id="rouletteNoRepeat" type="checkbox" checked> Use every ID before repeating</label>
               </div>
-            </div>
-
-            <div class="roulette-result-card" id="rouletteResultCard" aria-live="polite">
-              <div class="roulette-result-top">
-                <span class="roulette-chip" id="roulettePoolLabel">MAIN LIST</span>
-                <span class="roulette-chip roulette-chip-muted" id="rouletteSpinCount">STAGE 01 / 100</span>
-              </div>
-              <div class="roulette-target-block">
-                <span class="roulette-target-eyebrow">AT LEAST</span>
-                <strong class="roulette-target-value" id="rouletteTargetDisplay">1<span>%</span></strong>
-                <span class="roulette-target-caption" id="rouletteTargetCaption">Enter your real result below. The next target = your result + 1%.</span>
-              </div>
-              <div class="roulette-id-wrap">
-                <div class="roulette-id-label">YOUR LEVEL ID · NAME HIDDEN</div>
-                <div class="roulette-id" id="rouletteIdDisplay">—</div>
-                <div class="roulette-id-sub" id="rouletteRankDisplay">Press Start to receive a random level ID.</div>
-              </div>
-              <div class="roulette-reveal-bar" aria-hidden="true"><div class="roulette-reveal-fill" id="rouletteRevealFill"></div></div>
-              <div class="roulette-report-box roulette-report-aredl" aria-label="Enter your best Geometry Dash percentage">
-                <label for="rouletteAchievedInput">YOUR RESULT <span class="roulette-inline-goal">· AT LEAST <strong id="rouletteGoalInline">1%</strong></span></label>
-                <div class="roulette-report-row">
-                  <div class="roulette-report-input-wrap">
-                    <input type="number" id="rouletteAchievedInput" min="0" max="100" step="1" inputmode="numeric" placeholder="Your %" disabled aria-describedby="roulettePercentFeedback">
-                    <span aria-hidden="true">%</span>
-                  </div>
-                  <button type="button" class="roulette-action roulette-action-clear roulette-done-button" id="rouletteClearBtn" disabled><span id="rouletteClearLabel">DONE</span> <span aria-hidden="true">→</span></button>
+              <div class="gd-body">
+                <div class="gd-readout" aria-live="polite">
+                  <div>Level ID<div class="gd-id"><strong id="rouletteIdDisplay">—</strong><button type="button" id="rouletteCopyBtn" hidden>Copy ID</button></div></div>
+                  <div>Target<strong id="rouletteTargetDisplay">1%</strong></div>
                 </div>
-                <p id="roulettePercentFeedback" class="roulette-percent-feedback" role="status" aria-live="polite">Enter the percentage you actually got, not just the minimum.</p>
+                <button type="button" class="gd-primary" id="rouletteSpinBtn" disabled>Start</button>
+                <div id="gd-report" hidden>
+                  <label for="rouletteAchievedInput">Your result</label>
+                  <div class="gd-entry">
+                    <input type="number" id="rouletteAchievedInput" min="0" max="100" step="1" inputmode="numeric" aria-describedby="roulettePercentFeedback" disabled>
+                    <span>%</span>
+                    <button type="button" class="gd-primary" id="rouletteClearBtn" disabled>Done</button>
+                  </div>
+                  <p id="roulettePercentFeedback" role="status"></p>
+                </div>
+                <p id="gd-status" role="status">Loading levels…</p>
               </div>
-              <div class="roulette-outcome" aria-label="Progressive run actions">
-                <button type="button" class="roulette-action roulette-action-skip" id="rouletteSkipBtn"><span>↻</span> CAN'T REACH IT? RESTART AT 1%</button>
-              </div>
-              <div class="roulette-foot">
-                <div class="roulette-foot-stat"><strong id="rouletteAvailableCount">0</strong><small>IDs in this pool</small></div>
-                <div class="roulette-foot-stat"><strong id="rouletteLastType">FRESH FIRST</strong><small>selection mode</small></div>
-                <div class="roulette-foot-stat"><strong id="rouletteRankType">1%</strong><small>current target</small></div>
+              <div class="gd-bottom">
+                <span id="gd-stats"></span>
+                <button type="button" id="rouletteResetBtn" hidden>Restart</button>
               </div>
             </div>
+            <details id="gd-log" hidden>
+              <summary>Recent results</summary>
+              <table><thead><tr><th>Level ID</th><th>Target</th><th>Result</th></tr></thead><tbody id="rouletteHistory"></tbody></table>
+            </details>
           </div>
-
-          <section class="roulette-dashboard" aria-label="Progressive roulette progress">
-            <div class="roulette-dashboard-heading">
-              <div><span class="section-kicker">PROGRESSIVE RUN TRACKER</span><h3>Climb to 100%</h3><p>Your self-reported progress is saved on this browser. It does not affect the official rankings.</p></div>
-              <button type="button" class="roulette-reset" id="rouletteResetBtn">↻ Restart run at 1%</button>
-            </div>
-            <div class="roulette-progress-stats">
-              <div class="roulette-run-metric"><span class="roulette-metric-icon">✓</span><strong id="rouletteClearedStat">0</strong><small>Targets reached</small></div>
-              <div class="roulette-run-metric"><span class="roulette-metric-icon">◎</span><strong id="rouletteSkippedStat">1%</strong><small>Current target</small></div>
-              <div class="roulette-run-metric"><span class="roulette-metric-icon">⚡</span><strong id="rouletteStreakStat">0</strong><small>IDs attempted</small></div>
-              <div class="roulette-run-metric"><span class="roulette-metric-icon">★</span><strong id="rouletteBestStreakStat">0%</strong><small>Best achieved %</small></div>
-            </div>
-            <div class="roulette-progress-card">
-              <div class="roulette-progress-title"><strong>THE ROAD TO 100%</strong><span id="rouletteProgressText">Highest: 0% · 0 IDs passed</span></div>
-              <div class="roulette-progress-track" role="progressbar" id="rouletteProgressTrack" aria-label="Progress to 100 percent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="rouletteProgressFill"></div></div>
-              <p id="rouletteProgressHint">Submit the percentage you actually reached. Your next target will be your result + 1%.</p>
-            </div>
-            <div class="roulette-history-head"><h4>Completed attempts <span>· level IDs only</span></h4><span id="rouletteHistoryCount">0 recorded</span></div>
-            <div class="roulette-history" id="rouletteHistory"><p class="roulette-history-empty">Your completed stages appear here as you climb.</p></div>
-          </section>
         </section>
 
         <section class="page" id="page-guidelines">
