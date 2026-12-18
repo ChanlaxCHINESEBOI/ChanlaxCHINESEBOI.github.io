@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="BobbyBoJangles Challenge List — a community ranking of Geometry Dash challenges, maintained by Ch4nlax. Browse levels, verification videos and BBJ rules.">
+  <meta name="description" content="Geometry Dash challenges, ranked by the community. All levels are 30 seconds or less.">
   <meta name="robots" content="index, follow">
   <meta name="application-name" content="BobbyBoJangles Challenge List">
   <meta name="apple-mobile-web-app-title" content="BBJ Challenge List">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BobbyBoJangles Challenge List">
   <meta property="og:title" content="BobbyBoJangles Challenge List">
-  <meta property="og:description" content="Geometry Dash challenge rankings. Owned by Ch4nlax.">
+  <meta property="og:description" content="Geometry Dash challenges, ranked by the community. All levels are 30 seconds or less.">
   <meta property="og:image" content="social-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="BobbyBoJangles Challenge List">
-  <meta name="twitter:description" content="Community Geometry Dash challenge rankings. Owner: Ch4nlax.">
+  <meta name="twitter:description" content="Geometry Dash challenges, ranked by the community. All levels are 30 seconds or less.">
   <meta name="twitter:image" content="social-preview.png">
   <title>BobbyBoJangles Challenge List · Geometry Dash</title>
   <link rel="icon" href="favicon.ico" sizes="any">
@@ -32,10 +32,17 @@
     catch (_) { document.documentElement.dataset.theme = 'light'; }
   </script>
   <link rel="stylesheet" href="styles.css?v=bbj-main-nav-8">
-  <script defer src="site-config.js"></script>
-  <script defer src="app.js?v=bbj-k159-pfp-9"></script>
+  <script defer src="site-config.js?v=upcoming-1"></script>
+  <script defer src="app.js?v=upcoming-1"></script>
   <script defer src="submit-config.js?v=bbj-submit-1"></script>
   <script defer src="submit.js?v=bbj-submit-1"></script>
+  <style>
+    .ranking-caret {margin-left:5px;border:5px solid transparent;border-bottom:0;border-top-color:currentColor}
+    [popovertarget="rankingMenu"]:has(+ :popover-open) .ranking-caret {transform:rotate(180deg)}
+    #rankingMenu {position:fixed;inset:auto;margin:0;padding:0;border:0;background:#242c39;color:#f1f5fb;box-shadow:0 6px 14px #0003}
+    #upcomingLink {display:block;width:100%;padding:13px 16px;text-align:left;font:700 15px/1.3 'DM Sans',Arial,sans-serif;color:inherit;background:transparent;border:0;cursor:pointer}
+    #upcomingLink:is(:hover,:focus-visible){background:#354155;outline-offset:-3px}
+  </style>
 </head>
 <body>
   <div class="edge-band edge-band-left" aria-hidden="true"></div>
@@ -54,7 +61,10 @@
       </a>
       <nav class="top-nav" aria-label="Website pages">
         <button class="nav-link active" data-page="home">Home</button>
-        <button class="nav-link" data-page="rankings">Rankings</button>
+        <button class="nav-link" data-page="rankings" popovertarget="rankingMenu">Rankings<span class="ranking-caret" aria-hidden="true"></span></button>
+        <div id="rankingMenu" popover>
+          <button type="button" id="upcomingLink">Upcoming Levels</button>
+        </div>
         <button class="nav-link" data-page="stats">Stats Viewer</button>
         <a class="nav-link nav-link-roulette" href="#roulette" data-page="roulette">Roulette</a>
         <button class="nav-link" data-page="guidelines">BBJ Rules</button>
@@ -77,7 +87,7 @@
         <div class="hero-copy">
           <div class="eyebrow"><span class="eyebrow-line"></span> GEOMETRY DASH COMMUNITY RANKING</div>
           <h1 id="heroTitle">BobbyBoJangles Challenge <span>List</span></h1>
-          <p id="heroDescription">A community-ranked collection of the toughest short Geometry Dash challenges.</p>
+          <p id="heroDescription">Geometry Dash challenges, ranked by the community. All levels are 30 seconds or less.</p>
           <div class="hero-buttons">
             <button class="button button-primary" id="exploreBtn">Browse challenges <span aria-hidden="true">→</span></button><button class="button button-outline" data-page-link="submit" type="button">Submit a challenge →</button>
             <span class="hero-extra">Owner: <strong id="heroOwner">Ch4nlax</strong> &nbsp;·&nbsp; Google Sheets rankings</span>
@@ -318,3 +328,4 @@
   <script defer src="snow-pig.js?v=bbj-snowpig-1"></script>
 </body>
 </html>
+

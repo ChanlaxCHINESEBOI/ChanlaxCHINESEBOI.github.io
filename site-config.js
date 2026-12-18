@@ -5,7 +5,7 @@ window.CHALLENGE_SITE_CONFIG = {
   brandName: 'BobbyBoJangles',
   brandSubtitle: 'CHALLENGE LIST',
   tagline: 'A Geometry Dash community-ranked challenge list, by Ch4nlax.',
-  description: 'The toughest short Geometry Dash challenges, ranked by the community. Levels are limited to 30 seconds.',
+  description: 'Geometry Dash challenges, ranked by the community. All levels are 30 seconds or less.',
   sheetId: '1g1KC63H2bMxiPZMmR4Jq5Ncs-hlS9sVP8CT39w0vz6A',
   sheetGid: '0',
   mainListEndsAt: 50,
@@ -30,3 +30,4 @@ window.CHALLENGE_SITE_CONFIG = {
   enableDemoIfSheetUnavailable: false,
   automaticRefreshMinutes: 5
 };
+

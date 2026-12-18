@@ -3,7 +3,7 @@
 (() => {
   const C = Object.assign({siteName:'BobbyBoJangles Challenge List',shortName:'BOBBYBOJANGLES CHALLENGE LIST',brandName:'BobbyBoJangles',brandSubtitle:'CHALLENGE LIST',ownerName:'Ch4nlax',discordUsername:'xgj7',description:'A Geometry Dash community ranking.',sheetId:'',sheetGid:'0',mainListEndsAt:50,extendedListEndsAt:75,enableDemoIfSheetUnavailable:false,automaticRefreshMinutes:5}, window.CHALLENGE_SITE_CONFIG || {});
   const SHEET_URL = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(C.sheetId)}/edit#gid=${encodeURIComponent(C.sheetGid)}`;
-  let levels = [], currentFilter = 'main', selectedId = null, activePage = 'home', isDemo = false, lastLoad = null, loadTimer = null;
+  let upcoming = [], levels = [], currentFilter = 'main', selectedId = null, activePage = 'home', isDemo = false, lastLoad = null, loadTimer = null;
   let selectedMember = 'Ch4nlax', memberSort = 'verified', memberQuery = '', memberLevelSort = 'rank';
   let rouletteBusy = false, rouletteTimer = null;
   const ROULETTE_KEY = 'bbj-roulette-progressive-v3';
@@ -77,6 +77,7 @@
     // An unlabeled sheet with rank in the first column and name in the second.
     if(pickHeaders(headers)===0 && rows.length && /^#?\d+$/.test(clean(rows[0][0])) && rows[0].length>=2){map.rank=0;map.name=1;map.creator=2;map.verifier=3;map.video=4;map.id=5;}
     const out=[];
+    let position=0;
     rows.forEach((row,i)=>{
       const get=(k)=>map[k]!=null ? clean(row[map[k]]) : '';
       let name=get('name');
@@ -89,7 +90,9 @@
       // This supports Main #1–50, Extended #51–75, Legacy #76+ without
       // requiring the owners to manually re-number the old Legacy entries.
       const rankMatch=rankText.match(/^\s*#?\s*(\d+)\s*$/);
-      const rank=rankMatch?Number(rankMatch[1]):out.length+1;
+      const pending=[rankText,get('status')].some(value=>/^upcoming(?: levels?)?$/i.test(value));
+      if(!pending)position++;
+      const rank=pending?null:rankMatch?Number(rankMatch[1]):position;
       const video=extractLink(get('video')) || (norm(name)==='skediumlemon' ? 'https://www.youtube.com/watch?v=pkDL8TGtxZY' : '');
       // The BBJ list's ID header is in column J (zero-based index 9).
       // Prefer the mapped ID header, falling back to J if the Visualization
@@ -99,7 +102,7 @@
       // Keep the spreadsheet label for reference; section membership now
       // follows the configured numeric ranges, regardless of 'Legacy' text.
       const status=rawStatus;
-      out.push({uid:`${i}-${norm(name)}`,rank,name,creator:get('creator')||'Unknown creator',verifier:get('verifier'),video,id,description:get('description'),difficulty:get('difficulty'),status,records:get('records'),thumbnail:safeLink(get('thumbnail')),points:get('points'),sourceOrder:i});
+      out.push({pending,uid:`${i}-${norm(name)}`,rank,name,creator:get('creator')||'Unknown creator',verifier:get('verifier'),video,id,description:get('description'),difficulty:get('difficulty'),status,records:get('records'),thumbnail:safeLink(get('thumbnail')),points:get('points'),sourceOrder:i});
     });
     out.sort(compareLevels);
     return out;
@@ -108,6 +111,7 @@
   function ytId(url){if(!url)return ''; try {const u=new URL(url);const host=u.hostname.toLowerCase().replace(/^www\./,'');let id='';if(host==='youtu.be')id=u.pathname.split('/')[1];else if(['youtube.com','m.youtube.com','youtube-nocookie.com'].includes(host))id=u.searchParams.get('v') || u.pathname.match(/\/(?:shorts|embed|live)\/([^/?]+)/)?.[1];return /^[A-Za-z0-9_-]{11}$/.test(id||'')?id:'';} catch{return '';} }
   // The list section always follows position, not the sheet's old labels.
   function kind(level){
+    if(level.pending)return 'upcoming';
     if(!Number.isInteger(level.rank)||level.rank<1)return 'legacy';
     if(level.rank<=C.mainListEndsAt)return 'main';
     if(level.rank<=C.extendedListEndsAt)return 'extended';
@@ -116,7 +120,7 @@
   // Main + Extended count as active ranked levels; Legacy remains archived.
   function ranked(level){return Number.isInteger(level.rank)&&level.rank>0&&kind(level)!=='legacy';}
   // Still show the position of a Legacy entry (#76+) for clarity.
-  function rankLabel(level){return Number.isInteger(level.rank)&&level.rank>0?'#'+level.rank:'Legacy';}
+  function rankLabel(level){if(level.pending)return 'Upcoming';return Number.isInteger(level.rank)&&level.rank>0?'#'+level.rank:'Legacy';}
   function compareLevels(a,b){
     const ar=Number.isInteger(a.rank)&&a.rank>0,br=Number.isInteger(b.rank)&&b.rank>0;
     if(ar!==br)return ar?-1:1;
@@ -163,7 +167,8 @@
       if(!C.sheetId)throw new Error('Add your sheet ID in site-config.js.');
       const loaded=await requestSheet();
       if(!loaded.length)throw new Error('The connected tab did not contain any recognised challenge rows.');
-      isDemo=false;levels=loaded;lastLoad=new Date();setSync('online','Live spreadsheet');setWarning('');
+      upcoming=loaded.filter(x=>x.pending);
+      isDemo=false;levels=loaded.filter(x=>!x.pending);lastLoad=new Date();setSync('online','Live spreadsheet');setWarning('');
       if(!quiet)toast('Rankings loaded from Google Sheets.');
     }catch(error){
       console.warn('Sheet loading:',error.message);
@@ -197,9 +202,16 @@
   }
   function setRankingFilter(filter){
     currentFilter=filter;
+    const intro=$('#page-rankings .section-intro');
+    const subtitle=intro.querySelector('p');
+    subtitle.dataset.original ??= subtitle.textContent;
+    const pending=filter==='upcoming';
+    text(intro.querySelector('h2'),pending?'Upcoming Levels':'Challenge rankings');
+    text(subtitle,pending?'These challenges are waiting for a ranking.':subtitle.dataset.original);
+    text($('.sidebar-heading span'),pending?'UPCOMING CHALLENGES':'RANK / CHALLENGE');
     $$('.segment').forEach(button=>{const active=button.dataset.filter===filter;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
   }
-  function filtered(){const q=norm($('#searchInput').value);return levels.filter(x=>(currentFilter==='all'||kind(x)===currentFilter)&&(!q||[x.name,x.creator,x.verifier,displayMemberName(x.creator),displayMemberName(x.verifier),x.id,x.difficulty].some(v=>norm(v).includes(q))));}
+  function filtered(){const q=norm($('#searchInput').value);return (currentFilter==='upcoming'?upcoming:levels).filter(x=>(currentFilter==='all'||kind(x)===currentFilter)&&(!q||[x.name,x.creator,x.verifier,displayMemberName(x.creator),displayMemberName(x.verifier),x.id,x.difficulty].some(v=>norm(v).includes(q))));}
   function levelThumbnail(level, klass) {
     const wrap=el('span',klass+' bbj-level-thumb');
     const videoId=ytId(level.video);
@@ -235,7 +247,7 @@
   }
   function renderRanking(){
     const visible=filtered(),list=$('#levelList'),panel=$('#detailPanel'),sidebar=$('.ranking-sidebar');
-    const selected=levels.find(x=>x.uid===selectedId);
+    const selected=(currentFilter==='upcoming'?upcoming:levels).find(x=>x.uid===selectedId);
     if(bbjDetailOpened&&!selected)bbjDetailOpened=false;
     sidebar.hidden=bbjDetailOpened;panel.hidden=!bbjDetailOpened;
     const toolbar=$('#page-rankings .list-toolbar');if(toolbar)toolbar.hidden=bbjDetailOpened;
@@ -246,6 +258,10 @@
       return;
     }
     panel.replaceChildren();delete panel.dataset.levelUid;list.replaceChildren();
+    if(!visible.length && currentFilter==='upcoming' && !upcoming.length){
+      list.append(el('div','list-empty',lastLoad?'No upcoming levels yet.':$('#dataWarning').hidden?'Loading upcoming levels…':'Upcoming levels are unavailable.'));
+      return;
+    }
     if(!visible.length){const empty=el('div','list-empty');empty.append(el('span','empty-mark','◇'),el('strong','',levels.length?'No challenges found':'No rankings available yet'),el('p','',levels.length?'Try a different search or list section.':'The public spreadsheet could not be read. Use Refresh or check the spreadsheet viewing permissions.'));list.append(empty);return;}
     visible.forEach(level=>{
       const btn=el('button','level-row');btn.type='button';btn.dataset.uid=level.uid;
@@ -269,7 +285,7 @@
     const back=el('button','bbj-back-button','← Back to rankings');back.id='bbjBackToRankings';back.type='button';back.addEventListener('click',closeRankedLevel);root.append(back);
     const header=el('div','detail-header');const crumb=el('div','detail-crumb');crumb.append(el('span','','CHALLENGE DETAILS'),el('span','crumb-dot','/'),el('span','crumb-highlight',rankLabel(level)));header.append(crumb);
     const actions=el('div','detail-actions');const share=el('button','small-icon-button');share.title='Copy link to this challenge';share.setAttribute('aria-label','Copy challenge link');share.textContent='↗';share.addEventListener('click',async()=>{const link=new URL(location.href);link.searchParams.set('challenge',level.name);try{await navigator.clipboard.writeText(link.href);toast('Challenge link copied.');}catch{toast('Challenge: '+level.name);}});actions.append(share);header.append(actions);root.append(header);
-    const marquee=el('div','detail-titlebox');const pill=el('span','rank-pill',`${rankLabel(level)} · ${kind(level).toUpperCase()} LIST`);marquee.append(pill,el('h3','detail-title',level.name));
+    const marquee=el('div','detail-titlebox');const pill=el('span','rank-pill',level.pending?'UPCOMING':`${rankLabel(level)} · ${kind(level).toUpperCase()} LIST`);marquee.append(pill,el('h3','detail-title',level.name));
     const by=el('div','title-by');
     by.append(document.createTextNode('Created by '),el('strong','',displayMemberName(level.creator)));
     if (level.id) by.append(el('span','title-level-id',' · Level ID: '+level.id));
@@ -714,6 +730,31 @@ function renderStats() {
     rouletteInitControls();
     $('.brand').addEventListener('click',()=>navigate('home'));
     $$('[data-page]').forEach(x=>x.addEventListener('click',()=>navigate(x.dataset.page)));
+    const menu=$('#rankingMenu'), trigger=$('[data-page="rankings"]');
+    if(menu){
+      function alignMenu(){
+        const rect=trigger.getBoundingClientRect();
+        menu.style.minWidth=rect.width+'px';
+        menu.style.left=Math.max(4,Math.min(rect.left,innerWidth-menu.offsetWidth-4))+'px';
+        menu.style.top=(rect.bottom+menu.offsetHeight>innerHeight?rect.top-menu.offsetHeight:rect.bottom)+'px';
+      }
+      menu.addEventListener('toggle',()=>{if(menu.matches(':popover-open'))alignMenu();});
+      for(const event of ['scroll','resize'])window.addEventListener(event,()=>{
+        if(menu.matches(':popover-open'))alignMenu();
+      },{passive:true});
+      $('#upcomingLink').addEventListener('click',()=>{
+        menu.hidePopover();
+        $('#searchInput').value='';
+        bbjDetailOpened=false;
+        setRankingFilter('upcoming');
+        navigate('rankings');
+        renderRanking();
+        $('#page-rankings').scrollIntoView({block:'start'});
+        const heading=$('#page-rankings h2');
+        heading.tabIndex=-1;
+        heading.focus({preventScroll:true});
+      });
+    }
     $$('[data-footer-page]').forEach(x=>x.addEventListener('click',()=>navigate(x.dataset.footerPage)));
     $$('[data-page-link]').forEach(x=>x.addEventListener('click',()=>navigate(x.dataset.pageLink)));
     // Keep the URL, navigation, and visible page in sync, including direct links
@@ -764,9 +805,10 @@ function renderStats() {
     const initial=(location.hash||'').replace('#','');if(['home','rankings','stats','roulette','guidelines','submit','contact'].includes(initial))navigate(initial);
     refresh({quiet:true}).then(()=>{
       const wanted=new URLSearchParams(location.search).get('challenge');
-      if(wanted){const found=levels.find(x=>norm(x.name)===norm(wanted));if(found){setRankingFilter(kind(found));navigate('rankings');showRankedLevel(found);}}
+      if(wanted){const found=levels.concat(upcoming).find(x=>norm(x.name)===norm(wanted));if(found){setRankingFilter(kind(found));navigate('rankings');showRankedLevel(found);}}
     });
     if(C.automaticRefreshMinutes>0)setInterval(()=>refresh({quiet:true}),Math.max(1,C.automaticRefreshMinutes)*60*1000);
   }
   document.addEventListener('DOMContentLoaded',init);
 })();
+
