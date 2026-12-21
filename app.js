@@ -3,7 +3,7 @@
 (() => {
   const C = Object.assign({siteName:'BobbyBoJangles Challenge List',shortName:'BOBBYBOJANGLES CHALLENGE LIST',brandName:'BobbyBoJangles',brandSubtitle:'CHALLENGE LIST',ownerName:'Ch4nlax',discordUsername:'xgj7',description:'A Geometry Dash community ranking.',sheetId:'',sheetGid:'0',mainListEndsAt:50,extendedListEndsAt:75,enableDemoIfSheetUnavailable:false,automaticRefreshMinutes:5}, window.CHALLENGE_SITE_CONFIG || {});
   const SHEET_URL = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(C.sheetId)}/edit#gid=${encodeURIComponent(C.sheetGid)}`;
-  let upcoming = [], levels = [], currentFilter = 'main', selectedId = null, activePage = 'home', isDemo = false, lastLoad = null, loadTimer = null;
+  let upcoming = [], upcomingLoaded = false, upcomingError = false, levels = [], currentFilter = 'main', selectedId = null, activePage = 'home', isDemo = false, lastLoad = null, loadTimer = null;
   let selectedMember = 'Ch4nlax', memberSort = 'verified', memberQuery = '', memberLevelSort = 'rank';
   const ROULETTE_KEY = 'bbj-roulette-progressive-v3';
   const ROULETTE_DEFAULT = () => ({version:4,pool:'main',noRepeat:true,target:1,completed:0,highest:0,best:0,used:[],history:[],spins:0,currentId:null,currentPool:null,lastId:null,finished:false});
@@ -53,7 +53,7 @@
     const digits=value.replace(/[^0-9]/g,'');
     return digits.length>=4 && digits.length<=15 ? digits : '';
   }
-  function normalizeRows(rows, headers) {
+  function normalizeRows(rows, headers, forceUpcoming=false) {
     rows=rows.map(row=>Array.isArray(row)?row:[]).filter(row=>row.some(c=>clean(c)));
     if(!rows.length) return [];
     // Some shared sheets have a title row and blank spacing before their actual
@@ -89,7 +89,7 @@
       // This supports Main #1–50, Extended #51–75, Legacy #76+ without
       // requiring the owners to manually re-number the old Legacy entries.
       const rankMatch=rankText.match(/^\s*#?\s*(\d+)\s*$/);
-      const pending=[rankText,get('status')].some(value=>/^upcoming(?: levels?)?$/i.test(value));
+      const pending=forceUpcoming || [rankText,get('status')].some(value=>/^upcoming(?: levels?)?$/i.test(value));
       if(!pending)position++;
       const rank=pending?null:rankMatch?Number(rankMatch[1]):position;
       const video=extractLink(get('video')) || (norm(name)==='skediumlemon' ? 'https://www.youtube.com/watch?v=pkDL8TGtxZY' : '');
@@ -101,7 +101,7 @@
       // Keep the spreadsheet label for reference; section membership now
       // follows the configured numeric ranges, regardless of 'Legacy' text.
       const status=rawStatus;
-      out.push({pending,uid:`${i}-${norm(name)}`,rank,name,creator:get('creator')||'Unknown creator',verifier:get('verifier'),video,id,description:get('description'),difficulty:get('difficulty'),status,records:get('records'),thumbnail:safeLink(get('thumbnail')),points:get('points'),sourceOrder:i});
+      out.push({pending,uid:`${forceUpcoming?'upcoming-tab-':''}${i}-${norm(name)}`,rank,name,creator:get('creator')||'Unknown creator',verifier:get('verifier'),video,id,description:get('description'),difficulty:get('difficulty'),status,records:get('records'),thumbnail:safeLink(get('thumbnail')),points:get('points'),sourceOrder:i});
     });
     out.sort(compareLevels);
     return out;
@@ -137,7 +137,7 @@
   ].map((x,i)=>({uid:'demo-'+i,video:'',id:'',records:'',thumbnail:'',points:'',description:'',verifier:'',...x}));
 
   // JSONP avoids CORS restrictions on static websites. Google's gviz endpoint supports responseHandler.
-  function requestSheet(timeoutMs=12500) {
+  function requestSheet(gid=C.sheetGid, forceUpcoming=false, timeoutMs=12500) {
     return new Promise((resolve,reject)=>{
       const cb=`__gd_sheet_${Date.now()}_${Math.floor(Math.random()*100000)}`;
       let finished=false; let timer; const script=document.createElement('script');
@@ -147,13 +147,13 @@
           const table=data.table; if(!table || !table.rows)throw new Error('No spreadsheet data found.');
           const headers=(table.cols||[]).map(x=>clean(x.label||x.id));
           const rows=table.rows.map(r=>(r.c||[]).map(vCell));
-          finish(null,normalizeRows(rows,headers));
+          finish(null,normalizeRows(rows,headers,forceUpcoming));
         }catch(e){finish(e);}
       };
       timer=setTimeout(()=>finish(new Error('The spreadsheet did not respond. Check sharing permissions.')),timeoutMs);
       script.onerror=()=>finish(new Error('Could not read the spreadsheet. It may not be public yet.'));
       const tqx=encodeURIComponent(`out:json;responseHandler:${cb}`);
-      script.src=`https://docs.google.com/spreadsheets/d/${encodeURIComponent(C.sheetId)}/gviz/tq?gid=${encodeURIComponent(C.sheetGid)}&headers=1&tqx=${tqx}&_=${Date.now()}`;
+      script.src=`https://docs.google.com/spreadsheets/d/${encodeURIComponent(C.sheetId)}/gviz/tq?gid=${encodeURIComponent(gid)}&headers=1&tqx=${tqx}&_=${Date.now()}`;
       document.head.appendChild(script);
     });
   }
@@ -164,9 +164,12 @@
     if(!quiet)setSync('loading','Syncing...');
     try{
       if(!C.sheetId)throw new Error('Add your sheet ID in site-config.js.');
-      const loaded=await requestSheet();
+      const [mainResult, upcomingResult]=await Promise.allSettled([requestSheet(),requestSheet('827426103',true)]);
+      upcomingError=upcomingResult.status==='rejected';
+      if(!upcomingError){upcoming=upcomingResult.value;upcomingLoaded=true;}
+      if(mainResult.status==='rejected')throw mainResult.reason;
+      const loaded=mainResult.value;
       if(!loaded.length)throw new Error('The connected tab did not contain any recognised challenge rows.');
-      upcoming=loaded.filter(x=>x.pending);
       isDemo=false;levels=loaded.filter(x=>!x.pending);lastLoad=new Date();setSync('online','Live spreadsheet');setWarning('');
       if(!quiet)toast('Rankings loaded from Google Sheets.');
     }catch(error){
@@ -258,7 +261,7 @@
     }
     panel.replaceChildren();delete panel.dataset.levelUid;list.replaceChildren();
     if(!visible.length && currentFilter==='upcoming' && !upcoming.length){
-      list.append(el('div','list-empty',lastLoad?'No upcoming levels yet.':$('#dataWarning').hidden?'Loading upcoming levels…':'Upcoming levels are unavailable.'));
+      list.append(el('div','list-empty',upcomingError?'Upcoming levels are unavailable. Try Refresh.':upcomingLoaded?'No upcoming levels yet.':'Loading upcoming levels…'));
       return;
     }
     if(!visible.length){const empty=el('div','list-empty');empty.append(el('span','empty-mark','◇'),el('strong','',levels.length?'No challenges found':'No rankings available yet'),el('p','',levels.length?'Try a different search or list section.':'The public spreadsheet could not be read. Use Refresh or check the spreadsheet viewing permissions.'));list.append(empty);return;}
